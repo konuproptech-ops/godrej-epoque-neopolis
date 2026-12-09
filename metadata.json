@@ -1,0 +1,8 @@
+{
+  "name": "Godrej Epoque | Neopolis, Hyderabad",
+  "description": "Explore Godrej Epoque in Neopolis, Kokapet, Hyderabad—3 & 4 BHK luxury apartments across 5.02 acres with The Grand Prism 6-level clubhouse. RERA P02400011291.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
