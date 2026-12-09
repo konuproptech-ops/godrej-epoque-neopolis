@@ -1,156 +1,203 @@
-import {IMAGES} from '../data/epoqueData';
-import {handleSectionNavClick} from '../utils/scrollToSection';
-import {SafeImage} from './SafeImage';
+import {ArrowRight, Download} from 'lucide-react';
+import {CONFIG, IMAGE_CAPTION_STANDARD} from '../data';
+import {track} from '../lib/track';
 
-const HERO_HIGHLIGHTS = [
-  {label: 'Land Parcel', value: '5.02 Acres', mono: true},
-  {label: 'Configurations', value: '3 & 4 BHK Residences', mono: false},
-  {label: 'Address', value: 'Neopolis, Hyderabad', mono: false},
-  {label: 'Telangana RERA', value: 'P02400011291', mono: true},
-];
+interface HeroSectionProps {
+  onOpenEnquiry: (ctaId: string) => void;
+}
 
-export function HeroSection() {
+export function HeroSection({onOpenEnquiry}: HeroSectionProps) {
+  function handleScrollToResidences() {
+    track('cta_click', {cta_id: 'hero_explore'});
+    const target = document.getElementById('residences');
+    if (target) {
+      target.scrollIntoView({behavior: 'smooth', block: 'start'});
+    }
+  }
+
   return (
     <section
       id="hero"
-      className="relative w-full min-h-[calc(100svh-56px)] lg:h-[calc(100svh-64px)] lg:min-h-[580px] lg:max-h-[820px] flex flex-col justify-between overflow-hidden surface-obsidian-studio"
+      className="surface-hero relative min-h-[calc(100dvh-64px)] flex flex-col justify-between pt-5 sm:pt-7 md:pt-8 pb-[72px] lg:pb-0 overflow-hidden border-b border-[#B69156]/25"
     >
-      {/* Main First-Fold Architectural Stage */}
-      <div className="relative flex-1 min-h-0 w-full flex flex-col justify-evenly gap-1 sm:gap-3 lg:gap-0 lg:grid lg:grid-cols-12 lg:items-center overflow-hidden">
-        {/* Sweeping Sculptural Copper-Bronze Ribbon & Fine Contour Lines Behind the Building Cut-Out */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 1440 760"
-          preserveAspectRatio="xMidYMin slice"
-          className="pointer-events-none absolute inset-0 w-full h-full z-0 animate-copper-drift"
-          fill="none"
-        >
-          <defs>
-            <linearGradient
-              id="copper-sweep"
-              x1="440"
-              y1="10"
-              x2="1420"
-              y2="460"
-              gradientUnits="userSpaceOnUse"
-            >
-              <stop offset="0%" stopColor="#9C4314" stopOpacity="0.58" />
-              <stop offset="50%" stopColor="#D67932" stopOpacity="0.76" />
-              <stop offset="100%" stopColor="#5C260B" stopOpacity="0.12" />
-            </linearGradient>
-          </defs>
+      {/* ================= PHONE VIEW (< md): Visual-first minimal layout ================= */}
+      <div className="md:hidden max-w-md w-full mx-auto px-5 flex-1 flex flex-col justify-between gap-3">
+        {/* Clean compact top title block */}
+        <div className="text-center pt-1">
+          <p className="text-[11px] uppercase tracking-[0.22em] text-[#B69156]">
+            Neopolis, Kokapet
+          </p>
+          <h1 className="mt-1.5 font-display text-[44px] leading-[1.02] text-[#F2EBD9]">
+            {CONFIG.projectName}
+          </h1>
+          <p className="mt-2.5 text-xs tracking-[0.06em] text-[#D7CCB8] tabular-nums">
+            3 &amp; 4 BHK · 5.02 Acres · From{' '}
+            <span className="text-[#EFE2C8] font-medium">{CONFIG.startingPrice}</span>
+          </p>
+        </div>
 
-          {/* Sculpted Gradient Wave Arc */}
-          <path
-            d="M 460 -40 C 660 270, 940 395, 1460 110 L 1460 195 C 920 455, 620 295, 420 -40 Z"
-            fill="url(#copper-sweep)"
-            opacity="0.5"
-          />
+        {/* Dominant Arched Twin-Tower Cutout Centerpiece */}
+        <div className="relative flex flex-col items-center justify-end my-auto">
+          <div className="relative w-full max-w-[360px] mx-auto flex flex-col items-center pt-5">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-3 top-0 bottom-5 rounded-t-full border-t border-x border-[#B69156]/50"
+              style={{
+                background:
+                  'radial-gradient(circle at 50% 50%, rgba(182, 145, 86, 0.22) 0%, rgba(182, 145, 86, 0.05) 55%, transparent 78%)',
+              }}
+            />
 
-          {/* Fine Parallel Concentric Copper-Gold Contour Lines */}
-          {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => {
-            const offset = i * 24;
-            return (
-              <path
-                key={i}
-                d={`M ${480 + offset * 0.6} -40 C ${670 + offset * 0.8} ${260 + offset * 0.55}, ${960 + offset * 0.6} ${390 + offset * 0.35}, 1480 ${75 + offset * 0.9}`}
-                stroke="#B85B23"
-                strokeOpacity={0.36 - i * 0.025}
-                strokeWidth="1"
-              />
-            );
-          })}
-        </svg>
-
-        {/* Clean Unobstructed Architectural Building Cut-Out (Top on Mobile, Bottom-Right on Desktop) */}
-        <div className="order-1 lg:order-2 lg:col-span-7 relative z-10 w-full px-2 sm:px-6 lg:px-0 pt-3 sm:pt-5 lg:pt-0 flex items-end justify-center lg:justify-end overflow-hidden pointer-events-none lg:h-full">
-          <div className="relative w-full aspect-[1400/612] max-h-[260px] sm:max-h-[340px] lg:aspect-auto lg:max-h-none lg:h-full flex items-end justify-end">
-            <SafeImage
-              src={IMAGES.heroBuildingCutout}
-              alt="Godrej Epoque luxury 3 & 4 BHK Art Deco residential towers in Neopolis, Kokapet, Hyderabad"
+            <img
+              src="/assets/aistudio/epoque_twin_towers_cutout.png"
+              alt="Godrej Epoque Art Deco twin towers cutout in Neopolis, Kokapet"
               loading="eager"
               decoding="sync"
               fetchPriority="high"
-              width={1400}
-              height={612}
-              className="w-full h-full object-contain object-bottom lg:h-auto lg:max-h-[94%] lg:object-right-bottom drop-shadow-[0_24px_48px_rgba(0,0,0,0.85)]"
+              className="relative z-10 w-full max-w-[340px] h-auto max-h-[38dvh] object-contain object-bottom block mx-auto"
             />
-            <div
-              aria-hidden="true"
-              className="lg:hidden absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#040303] to-transparent"
-            />
-          </div>
-        </div>
 
-        {/* Editorial Typography Column (Breathable Bottom on Mobile, Left on Desktop) */}
-        <div className="order-2 lg:order-1 lg:col-span-5 relative z-20 flex flex-col justify-center px-5 sm:px-10 lg:pl-12 xl:pl-20 lg:pr-4 pt-3 pb-6 sm:pt-4 sm:pb-8 lg:py-8">
-          <div className="max-w-[520px] flex flex-col gap-3.5 sm:gap-4 lg:gap-5 animate-hero-settle">
-            <span className="font-label text-[10px] sm:text-[11px] text-[#E2BF73] font-semibold uppercase tracking-[0.18em] sm:tracking-[0.24em]">
-              Godrej Epoque · Neopolis, Kokapet, Hyderabad
-            </span>
-
-            <h1 className="font-display text-[38px] min-[390px]:text-[42px] sm:text-[56px] lg:text-[62px] xl:text-[74px] leading-[0.98] tracking-[-0.02em] text-white">
-              A Life Cast{' '}
-              <span className="italic font-normal text-[#E2BF73] inline">in Gold.</span>
-            </h1>
-
-            <p className="font-body text-[14px] sm:text-[15px] lg:text-[16px] leading-[1.62] lg:leading-[1.68] text-[#D8CFC2] max-w-[44ch] text-pretty">
-              Luxury 3 &amp; 4 BHK apartments in Neopolis, Kokapet, Hyderabad—crafted with timeless
-              Art Deco design across 5.02 prime acres.
-            </p>
-
-            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3.5 pt-1.5 sm:pt-2">
-              <a
-                href="#residences"
-                onClick={(e) => handleSectionNavClick(e, '#residences')}
-                className="inline-flex items-center justify-center min-h-[44px] whitespace-nowrap shrink-0 btn-antique-gold text-[#140D08] px-3 sm:px-6 py-2.5 sm:py-3 rounded-sm uppercase tracking-[0.12em] sm:tracking-widest transition-transform duration-state-change hover:-translate-y-px active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-              >
-                <span className="font-label text-[10.5px] sm:text-[11px] font-semibold">
-                  Explore Residences
-                </span>
-              </a>
-
-              <a
-                href="#enquire"
-                onClick={(e) => handleSectionNavClick(e, '#enquire')}
-                className="inline-flex items-center justify-center min-h-[44px] whitespace-nowrap shrink-0 border border-[#C79F52]/70 bg-[#0B0908]/75 text-[#F5EAD5] px-3 sm:px-6 py-2.5 sm:py-3 rounded-sm uppercase tracking-[0.12em] sm:tracking-widest transition-colors duration-state-change hover:bg-[#C79F52] hover:text-[#140D08] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#E2BF73]"
-              >
-                <span className="font-label text-[10.5px] sm:text-[11px] font-semibold">
-                  Enquire Now
-                </span>
-              </a>
+            {/* Single quiet anchored benefit ribbon at base of towers */}
+            <div className="relative z-20 -mt-3 px-4 py-1.5 bg-[#0B0A09]/95 border border-[#B69156]/55 text-center">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-[#EFE2C8] tabular-nums">
+                EOI Benefit Up to ₹30L · The Grand Prism
+              </span>
             </div>
           </div>
+
+          <p className="mt-2 text-[10px] text-[#B5AA96] text-center">{IMAGE_CAPTION_STANDARD}</p>
+        </div>
+
+        {/* Side-by-side compact action buttons + quiet RERA */}
+        <div className="flex flex-col gap-2.5 pb-1">
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              data-cta="hero_explore"
+              onClick={handleScrollToResidences}
+              className="btn-champagne inline-flex items-center justify-center gap-1.5 min-h-[46px] px-3 text-xs uppercase tracking-[0.12em] font-medium transition-colors rounded-none cursor-pointer"
+            >
+              <span>View Plans</span>
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              data-cta="hero_primary"
+              onClick={() => {
+                track('cta_click', {cta_id: 'hero_primary'});
+                onOpenEnquiry('hero_primary');
+              }}
+              className="inline-flex items-center justify-center gap-1.5 min-h-[46px] px-3 border border-[#B69156]/55 text-[#EFE2C8] text-xs uppercase tracking-[0.12em] hover:border-[#EFE2C8] hover:text-white transition-colors rounded-none cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>Cost Sheet</span>
+            </button>
+          </div>
+
+          <p className="text-[10px] text-[#B5AA96] text-center tabular-nums">
+            Project TGRERA No. {CONFIG.reraNumber} · {CONFIG.reraWebsiteLabel}
+          </p>
         </div>
       </div>
 
-      {/* Sleek Bottom Horizontal Highlights Strip */}
-      <div className="relative z-20 w-full bg-[#0C0908] border-t border-[#C79F52]/30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-2.5 lg:py-3.5 grid grid-cols-2 lg:grid-cols-4 gap-y-2 gap-x-4 sm:gap-x-6 items-center">
-          {HERO_HIGHLIGHTS.map((item, idx) => (
-            <div
-              key={item.label}
-              className={`flex flex-col gap-0.5 ${
-                idx % 2 === 0 ? 'border-r border-[#C79F52]/15 pr-2' : ''
-              } ${idx < HERO_HIGHLIGHTS.length - 1 ? 'lg:pr-6 lg:border-r lg:border-[#C79F52]/20' : ''}`}
-            >
-              <div className="flex items-center gap-1.5">
-                <span aria-hidden="true" className="w-1.5 h-1.5 rotate-45 bg-[#E2BF73] shrink-0" />
-                <span className="font-label text-[9.5px] sm:text-[10px] text-[#E2BF73] font-semibold uppercase tracking-[0.14em] sm:tracking-[0.16em] truncate">
-                  {item.label}
-                </span>
-              </div>
-              <span
-                className={`${
-                  item.mono
-                    ? 'font-mono text-[12px] sm:text-[13px] tabular-nums'
-                    : 'font-title text-[12.5px] sm:text-[13.5px]'
-                } text-[#FBF3E4] font-medium pl-3 truncate`}
-              >
-                {item.value}
-              </span>
+      {/* ================= TABLET & DESKTOP VIEW (>= md): Clean uncluttered editorial split ================= */}
+      <div className="hidden md:flex max-w-7xl w-full mx-auto px-6 lg:px-10 flex-1 items-stretch">
+        <div className="grid grid-cols-12 gap-6 lg:gap-12 w-full items-stretch">
+          <div className="col-span-6 lg:col-span-5 flex flex-col justify-center gap-7 py-10">
+            <div>
+              <p className="text-xs uppercase tracking-[0.22em] text-[#B69156]">
+                Neopolis, Kokapet · Hyderabad
+              </p>
+              <h1 className="mt-2.5 font-display text-[52px] lg:text-[68px] xl:text-[78px] leading-[0.98] text-[#F2EBD9]">
+                {CONFIG.projectName}
+              </h1>
+              <p className="mt-3 text-sm tracking-[0.14em] uppercase text-[#D7CCB8]">
+                Godrej Properties · A Life Cast in Gold
+              </p>
             </div>
-          ))}
+
+            {/* Unified 3-column Spec & Highlight Grid (no prose, no pill clutter) */}
+            <dl className="grid grid-cols-3 border-y border-[#B69156]/25 py-4 gap-4">
+              <div>
+                <dt className="text-xs uppercase tracking-[0.12em] text-[#B5AA96]">From</dt>
+                <dd className="mt-1 text-lg lg:text-xl font-medium text-[#EFE2C8] tabular-nums">
+                  {CONFIG.startingPrice}
+                </dd>
+                <dd className="mt-0.5 text-[11px] text-[#B5AA96]">Up to ₹30L EOI Benefit</dd>
+              </div>
+              <div>
+                <dt className="text-xs uppercase tracking-[0.12em] text-[#B5AA96]">Residences</dt>
+                <dd className="mt-1 text-lg lg:text-xl text-[#F2EBD9] tabular-nums">
+                  3 &amp; 4 BHK
+                </dd>
+                <dd className="mt-0.5 text-[11px] text-[#B5AA96]">Two Art Deco Towers</dd>
+              </div>
+              <div>
+                <dt className="text-xs uppercase tracking-[0.12em] text-[#B5AA96]">Estate</dt>
+                <dd className="mt-1 text-lg lg:text-xl text-[#F2EBD9] tabular-nums">5.02 Acres</dd>
+                <dd className="mt-0.5 text-[11px] text-[#B5AA96]">The Grand Prism Club</dd>
+              </div>
+            </dl>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
+              <button
+                type="button"
+                data-cta="hero_explore"
+                onClick={handleScrollToResidences}
+                className="btn-champagne inline-flex items-center justify-center gap-2 min-h-[48px] px-6 text-xs uppercase tracking-[0.15em] font-medium transition-colors rounded-none cursor-pointer whitespace-nowrap"
+              >
+                <span>Explore Plans &amp; Benefits</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                data-cta="hero_primary"
+                onClick={() => {
+                  track('cta_click', {cta_id: 'hero_primary'});
+                  onOpenEnquiry('hero_primary');
+                }}
+                className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 border border-[#B69156]/55 text-[#EFE2C8] text-xs uppercase tracking-[0.15em] hover:border-[#EFE2C8] hover:text-white transition-colors rounded-none cursor-pointer whitespace-nowrap"
+              >
+                <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Unlock Cost Sheet</span>
+              </button>
+            </div>
+
+            <p className="lg:hidden text-xs text-[#B5AA96] tabular-nums">
+              Project TGRERA No. {CONFIG.reraNumber} · {CONFIG.reraWebsiteLabel}
+            </p>
+          </div>
+
+          <div className="col-span-6 lg:col-span-7 relative flex flex-col justify-end items-center pt-4">
+            <div className="relative w-full max-w-[660px] flex-1 flex flex-col justify-end items-center px-3 lg:px-6 pt-8 lg:pt-10">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-2 lg:inset-x-4 top-2 bottom-0 rounded-t-full border-t border-x border-[#B69156]/55 overflow-hidden"
+                style={{
+                  background:
+                    'radial-gradient(ellipse 75% 65% at 50% 55%, rgba(182, 145, 86, 0.22) 0%, rgba(182, 145, 86, 0.05) 55%, transparent 80%)',
+                }}
+              >
+                <div className="absolute inset-2.5 rounded-t-full border-t border-x border-[#B69156]/25" />
+              </div>
+
+              <figure className="relative z-10 w-full flex flex-col items-center">
+                <img
+                  src="/assets/aistudio/epoque_twin_towers_cutout.png"
+                  alt="Godrej Epoque Art Deco twin towers cutout in Neopolis, Kokapet"
+                  loading="eager"
+                  decoding="sync"
+                  fetchPriority="high"
+                  className="w-full max-w-[580px] h-auto max-h-[calc(100dvh-160px)] lg:max-h-[calc(100dvh-136px)] object-contain object-bottom block mx-auto"
+                />
+                <figcaption className="w-full text-right pb-3 pt-1 text-xs text-[#B5AA96]">
+                  {IMAGE_CAPTION_STANDARD}
+                </figcaption>
+              </figure>
+            </div>
+          </div>
         </div>
       </div>
     </section>

@@ -1,59 +1,83 @@
-import {FAQ_ITEMS} from '../data/epoqueData';
-import {ArtDecoDivider} from './ArtDecoDetail';
-import {Reveal} from './Reveal';
+import {Minus, Plus} from 'lucide-react';
+import {useState} from 'react';
+import {FAQS, WHY_GODREJ} from '../data';
+import {SectionReveal} from './SectionReveal';
 
 export function FaqSection() {
-  return (
-    <section
-      id="faq"
-      className="py-14 sm:py-16 lg:py-section-lg surface-warm-champagne text-[#24160E] border-t border-[#9B6334]/25"
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-xl items-start">
-        <Reveal className="lg:col-span-4 lg:sticky lg:top-24">
-          <div className="flex flex-col gap-gutter-md">
-            <div className="flex items-center gap-3">
-              <span className="w-6 h-px bg-[#9B6334] shrink-0" aria-hidden="true" />
-              <span className="font-label text-label-lg text-[#7D4B22] uppercase tracking-[0.2em]">
-                Information &amp; Governance
-              </span>
-            </div>
-            <h2 className="font-display text-display-md-mobile lg:text-display-md text-[#24160E] text-debossed">
-              Frequently asked questions.
-            </h2>
-            <ArtDecoDivider tone="espresso" className="w-40" />
-            <p className="font-body text-body-md text-[#5C4434]">
-              Key details on 3 &amp; 4 BHK floor plans, clubhouse amenities, Kokapet location, and
-              Telangana RERA registration (P02400011291).
-            </p>
-          </div>
-        </Reveal>
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
 
-        <Reveal className="lg:col-span-8" delayMs={90}>
-          <div className="border-t border-b border-[#9B6334]/35">
-            {FAQ_ITEMS.map((item) => (
-              <details
-                key={item.question}
-                className="group border-b border-[#9B6334]/20 last:border-b-0 py-2.5 sm:py-gutter-md"
-              >
-                <summary className="min-h-[48px] flex items-center justify-between gap-gutter-md py-1.5 cursor-pointer list-none text-[#24160E] [&::-webkit-details-marker]:hidden">
-                  <span className="font-title text-[15px] sm:text-title-md font-medium">
-                    {item.question}
-                  </span>
-                <span
-                  className="material-symbols-outlined text-title-lg text-[#7D4B22] transition-transform duration-surface-enter group-open:rotate-45 shrink-0"
-                  aria-hidden="true"
-                >
-                  add
-                </span>
-              </summary>
-              <div className="pt-gutter-sm text-[#5C4434] max-w-prose">
-                <p className="font-body text-body-md">{item.answer}</p>
-              </div>
-            </details>
-          ))}
+  return (
+    <section id="faq" className="surface-ivory py-14 sm:py-20">
+      <SectionReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+        {/* Why Godrej Trust Heritage */}
+        <div id="why-godrej" className="pb-14 border-b border-[#1A1511]/15">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            <div className="lg:col-span-6 flex flex-col gap-3">
+              <p className="text-xs uppercase tracking-[0.18em] text-[#2B2117]">
+                {WHY_GODREJ.eyebrow}
+              </p>
+              <h2 className="font-display text-3xl sm:text-4xl text-[#1A1511]">
+                {WHY_GODREJ.headline}
+              </h2>
+              <p className="text-base leading-relaxed text-[#1A1511]">{WHY_GODREJ.body}</p>
+              <p className="text-xs leading-relaxed text-[#2B2117] pt-2">
+                {WHY_GODREJ.footnote}
+              </p>
+            </div>
+
+            <div className="lg:col-span-6 border-t border-[#1A1511]/20 pt-4">
+              <p className="text-xs uppercase tracking-[0.16em] text-[#2B2117]">
+                Other Hyderabad Addresses
+              </p>
+              <ul className="mt-4 divide-y divide-[#1A1511]/15">
+                {WHY_GODREJ.hyderabadProjects.map((project) => (
+                  <li key={project} className="py-3 text-base text-[#1A1511]">
+                    {project}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
-        </Reveal>
-      </div>
+        </div>
+
+        {/* Questions & Answers */}
+        <div className="mt-14 max-w-4xl">
+          <div className="flex flex-col gap-3">
+            <p className="text-xs uppercase tracking-[0.18em] text-[#2B2117]">FAQ</p>
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl text-[#1A1511]">
+              Questions &amp; answers
+            </h2>
+          </div>
+
+          <div className="mt-8 border-t border-[#1A1511]/20 divide-y divide-[#1A1511]/15">
+            {FAQS.map((item, idx) => {
+              const expanded = openIndex === idx;
+              return (
+                <div key={item.question}>
+                  <button
+                    type="button"
+                    aria-expanded={expanded}
+                    onClick={() => setOpenIndex(expanded ? null : idx)}
+                    className="w-full min-h-[54px] py-4 flex items-center justify-between gap-4 text-left text-base sm:text-lg text-[#1A1511] hover:text-[#2B2117] transition-colors rounded-none cursor-pointer"
+                  >
+                    <span>{item.question}</span>
+                    {expanded ? (
+                      <Minus className="w-4 h-4 shrink-0 text-[#2B2117]" aria-hidden="true" />
+                    ) : (
+                      <Plus className="w-4 h-4 shrink-0 text-[#2B2117]" aria-hidden="true" />
+                    )}
+                  </button>
+                  {expanded && (
+                    <div className="pb-5 pr-8 text-sm sm:text-base leading-relaxed text-[#2B2117]">
+                      {item.answer}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </SectionReveal>
     </section>
   );
 }

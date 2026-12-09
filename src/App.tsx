@@ -1,198 +1,173 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
-import {lazy, Suspense, useEffect, useState} from 'react';
-import {AmenitiesSection} from './components/AmenitiesSection';
-import {ClubhouseSection} from './components/ClubhouseSection';
-import {EnquiryPopupModal} from './components/EnquiryPopupModal';
-import {
-  type EnquiryConfigOption,
-  type EnquiryInterestOption,
-  EnquirySection,
-} from './components/EnquirySection';
+import {useCallback, useEffect, useRef, useState} from 'react';
+import {ClubhouseOutdoorsSection} from './components/ClubhouseOutdoorsSection';
+import {EnquiryModal} from './components/EnquiryModal';
+import {EnquirySection} from './components/EnquirySection';
 import {FaqSection} from './components/FaqSection';
 import {Footer} from './components/Footer';
-import {GallerySection} from './components/GallerySection';
+import {GallerySlideshowSection} from './components/GallerySlideshowSection';
 import {Header} from './components/Header';
 import {HeroSection} from './components/HeroSection';
-import type {LightboxMedia} from './components/LightboxModal';
-import {LocationSection} from './components/LocationSection';
-import {MobileStickyCta} from './components/MobileStickyCta';
-import {OverviewSection} from './components/OverviewSection';
+import {LocationGodrejSection} from './components/LocationGodrejSection';
+import {MobileStickyBar} from './components/MobileStickyBar';
+import {PlanZoomModal} from './components/PlanZoomModal';
 import {ResidencesSection} from './components/ResidencesSection';
-import {StorySection} from './components/StorySection';
-import type {FloorplanVariant, GalleryItem} from './data/epoqueData';
+import {ThankYouPage} from './components/ThankYouPage';
+import type {CampaignImage} from './data';
+import type {LeadFormInput, PreferredConfigOption} from './lib/submitLead';
 
-const LightboxModal = lazy(() =>
-  import('./components/LightboxModal').then((m) => ({default: m.LightboxModal}))
-);
-const LegalModal = lazy(() =>
-  import('./components/LightboxModal').then((m) => ({default: m.LegalModal}))
-);
+function getInitialConfigFromUrl(): PreferredConfigOption {
+  if (typeof window === 'undefined') return '3 BHK Premium';
+  const param = new URLSearchParams(window.location.search).get('bhk')?.trim();
+  return param === '4' ? '4 BHK Grande' : '3 BHK Premium';
+}
 
 export default function App() {
-  const [singleLightboxMedia, setSingleLightboxMedia] = useState<LightboxMedia | null>(null);
-  const [galleryBrowseState, setGalleryBrowseState] = useState<{
-    items: GalleryItem[];
-    index: number;
-  } | null>(null);
+  const [presetConfig, setPresetConfig] = useState<PreferredConfigOption>(getInitialConfigFromUrl);
+  const [presetNonce, setPresetNonce] = useState(0);
+  const [isUnlocked, setIsUnlocked] = useState(false);
+  const [submittedLead, setSubmittedLead] = useState<LeadFormInput | null>(null);
+  const [showThankYou, setShowThankYou] = useState(false);
+  const [enquiryModalOpen, setEnquiryModalOpen] = useState(false);
+  const [enquirySourceCta, setEnquirySourceCta] = useState<string>('direct');
+  const [zoomedPlan, setZoomedPlan] = useState<{image: CampaignImage; title: string} | null>(
+    null
+  );
+  const [enquirySectionVisible, setEnquirySectionVisible] = useState(false);
+  const [popupCycleNonce, setPopupCycleNonce] = useState(0);
 
-  const [legalModalType, setLegalModalType] = useState<'privacy' | 'terms' | null>(null);
-  const [enquiryPopupOpen, setEnquiryPopupOpen] = useState(false);
-  const [hasSubmittedEnquiry, setHasSubmittedEnquiry] = useState(false);
-
-  const [enquiryPreset, setEnquiryPreset] = useState<{
-    config: EnquiryConfigOption;
-    interest: EnquiryInterestOption;
-    nonce: number;
-  }>({
-    config: '3bhk-grande',
-    interest: 'details',
-    nonce: 0,
-  });
+  const sectionNameInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
-    let canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (!canonicalLink) {
-      canonicalLink = document.createElement('link');
-      canonicalLink.rel = 'canonical';
-      document.head.appendChild(canonicalLink);
-    }
-    canonicalLink.href = canonicalUrl;
-
-    let ogUrlMeta = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
-    if (!ogUrlMeta) {
-      ogUrlMeta = document.createElement('meta');
-      ogUrlMeta.setAttribute('property', 'og:url');
-      document.head.appendChild(ogUrlMeta);
-    }
-    ogUrlMeta.content = canonicalUrl;
+    setPresetConfig(getInitialConfigFromUrl());
   }, []);
 
-  function handleOpenFloorplanLightbox(floorplanVariant: FloorplanVariant, caption: string) {
-    setGalleryBrowseState(null);
-    setSingleLightboxMedia({floorplanVariant, caption});
-  }
-
-  function handleOpenGalleryItem(item: GalleryItem, visibleItems: GalleryItem[]) {
-    setSingleLightboxMedia(null);
-    const idx = visibleItems.findIndex((entry) => entry.id === item.id);
-    setGalleryBrowseState({
-      items: visibleItems,
-      index: idx >= 0 ? idx : 0,
-    });
-  }
-
-  function handleCloseLightbox() {
-    setSingleLightboxMedia(null);
-    setGalleryBrowseState(null);
-  }
-
-  function handleStepGallery(delta: number) {
-    setGalleryBrowseState((prev) => {
-      if (!prev || prev.items.length === 0) return prev;
-      const nextIndex = (prev.index + delta + prev.items.length) % prev.items.length;
-      return {...prev, index: nextIndex};
-    });
-  }
-
-  function handleSelectEnquiryPreset(
-    config: EnquiryConfigOption,
-    interest: EnquiryInterestOption
-  ) {
-    setEnquiryPreset((prev) => ({
-      config,
-      interest,
-      nonce: prev.nonce + 1,
-    }));
-  }
-
-  const activeLightboxMedia: LightboxMedia | null = galleryBrowseState
-    ? {
-        src: galleryBrowseState.items[galleryBrowseState.index].src,
-        caption: galleryBrowseState.items[galleryBrowseState.index].caption,
-      }
-    : singleLightboxMedia;
-
+  // Automatically surface the enquiry popup every 15 seconds until submitted
   useEffect(() => {
-    if (enquiryPopupOpen || hasSubmittedEnquiry || activeLightboxMedia || legalModalType) {
-      return;
+    if (isUnlocked || enquiryModalOpen || zoomedPlan) return;
+
+    const timer = window.setTimeout(() => {
+      const typingInPageForm = Boolean(document.activeElement?.closest('#enquiry'));
+      if (typingInPageForm) {
+        setPopupCycleNonce((n) => n + 1);
+        return;
+      }
+      setEnquirySourceCta('timed_popup_15s');
+      setEnquiryModalOpen(true);
+    }, 15000);
+
+    return () => window.clearTimeout(timer);
+  }, [isUnlocked, enquiryModalOpen, zoomedPlan, popupCycleNonce]);
+
+  const handleOpenEnquiry = useCallback((ctaId: string, config?: PreferredConfigOption) => {
+    if (config) {
+      setPresetConfig(config);
+      setPresetNonce((n) => n + 1);
     }
+    setEnquirySourceCta(ctaId);
+    setEnquiryModalOpen(true);
+  }, []);
 
-    let timerId: number;
-    const schedulePopup = () => {
-      timerId = window.setTimeout(() => {
-        const inlineSection = document.getElementById('enquire');
-        const activeEl = document.activeElement;
-        if (inlineSection && activeEl && inlineSection.contains(activeEl)) {
-          schedulePopup();
-          return;
-        }
-        setEnquiryPopupOpen(true);
-      }, 15000);
-    };
+  const handleRedirectToForm = useCallback((config: PreferredConfigOption, ctaId: string) => {
+    setPresetConfig(config);
+    setPresetNonce((n) => n + 1);
+    setEnquirySourceCta(ctaId);
+    const target = document.getElementById('enquiry');
+    if (target) {
+      target.scrollIntoView({behavior: 'smooth', block: 'start'});
+      window.setTimeout(() => {
+        sectionNameInputRef.current?.focus({preventScroll: true});
+      }, 450);
+    } else {
+      setEnquiryModalOpen(true);
+    }
+  }, []);
 
-    schedulePopup();
-    return () => window.clearTimeout(timerId);
-  }, [enquiryPopupOpen, hasSubmittedEnquiry, activeLightboxMedia, legalModalType]);
+  const handleUnlock = useCallback((lead: LeadFormInput) => {
+    setIsUnlocked(true);
+    setSubmittedLead(lead);
+    setEnquiryModalOpen(false);
+    setShowThankYou(true);
+    window.scrollTo({top: 0, behavior: 'instant'});
+  }, []);
+
+  if (showThankYou && submittedLead) {
+    return (
+      <ThankYouPage
+        lead={submittedLead}
+        onViewUnlockedPlans={() => {
+          setShowThankYou(false);
+          window.setTimeout(() => {
+            document.getElementById('residences')?.scrollIntoView({
+              behavior: 'smooth',
+              block: 'start',
+            });
+          }, 80);
+        }}
+        onBackToSite={() => {
+          setShowThankYou(false);
+          window.scrollTo({top: 0, behavior: 'instant'});
+        }}
+      />
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-[#0B0A09] text-[#F5EAD5] overflow-x-clip">
-      <Header />
+    <div className="min-h-screen bg-[#0B0A09] text-[#F5F4F0] font-sans overflow-x-clip">
+      <Header onOpenEnquiry={(ctaId) => handleOpenEnquiry(ctaId)} />
 
-      <main className="min-h-screen">
-        <HeroSection />
-        <StorySection />
-        <OverviewSection />
+      <main>
+        {/* 1. Hero (Ink — architectural cutout showcase, zero inline form) */}
+        <HeroSection onOpenEnquiry={(ctaId) => handleOpenEnquiry(ctaId)} />
+
+        {/* 2. Residences (Textured Champagne Limestone — EOI summary, compact blurred plan & form redirect) */}
         <ResidencesSection
-          onOpenFloorplanLightbox={handleOpenFloorplanLightbox}
-          onSelectEnquiryPreset={handleSelectEnquiryPreset}
+          initialConfig={presetConfig}
+          isUnlocked={isUnlocked}
+          onZoomPlan={(image, title) => setZoomedPlan({image, title})}
+          onRedirectToForm={handleRedirectToForm}
         />
-        <ClubhouseSection />
-        <AmenitiesSection />
-        <LocationSection />
-        <GallerySection onOpenGalleryItem={handleOpenGalleryItem} />
-        <EnquirySection
-          presetConfig={enquiryPreset.config}
-          presetInterest={enquiryPreset.interest}
-          presetNonce={enquiryPreset.nonce}
-          onSubmitted={() => setHasSubmittedEnquiry(true)}
-        />
+
+        {/* 3. Clubhouse + Outdoors (Ink) */}
+        <ClubhouseOutdoorsSection onEnquire={(ctaId) => handleOpenEnquiry(ctaId)} />
+
+        {/* 4. Visual Portfolio Slideshow & Floating Reel (Textured Champagne Limestone — all 21 renders) */}
+        <GallerySlideshowSection onEnquire={(ctaId) => handleOpenEnquiry(ctaId)} />
+
+        {/* 5. Location & Connectivity (Ink) */}
+        <LocationGodrejSection onBookVisit={(ctaId) => handleOpenEnquiry(ctaId)} />
+
+        {/* 6. Why Godrej + FAQ (Textured Champagne Limestone) */}
         <FaqSection />
+
+        {/* 7. Dedicated Enquiry (Ink) */}
+        <EnquirySection
+          presetBhk={presetConfig}
+          presetNonce={presetNonce}
+          sourceCta={enquirySourceCta}
+          sectionNameInputRef={sectionNameInputRef}
+          onVisibilityChange={setEnquirySectionVisible}
+          onUnlock={handleUnlock}
+        />
       </main>
 
-      <Footer onOpenLegalModal={(type) => setLegalModalType(type)} />
+      {/* 8. Footer (Ink) */}
+      <Footer />
 
-      {!activeLightboxMedia && !legalModalType && !enquiryPopupOpen && <MobileStickyCta />}
-
-      <EnquiryPopupModal
-        isOpen={enquiryPopupOpen && !activeLightboxMedia && !legalModalType}
-        defaultConfig={enquiryPreset.config}
-        defaultInterest={enquiryPreset.interest}
-        onClose={() => setEnquiryPopupOpen(false)}
-        onSubmitted={() => setHasSubmittedEnquiry(true)}
+      <MobileStickyBar
+        hidden={enquiryModalOpen || Boolean(zoomedPlan) || enquirySectionVisible}
+        onGetPrice={() => handleOpenEnquiry('sticky_get_price')}
       />
 
-      {activeLightboxMedia && (
-        <Suspense fallback={null}>
-          <LightboxModal
-            media={activeLightboxMedia}
-            hasNavigation={Boolean(galleryBrowseState && galleryBrowseState.items.length > 1)}
-            onPrev={() => handleStepGallery(-1)}
-            onNext={() => handleStepGallery(1)}
-            onClose={handleCloseLightbox}
-          />
-        </Suspense>
-      )}
+      <EnquiryModal
+        isOpen={enquiryModalOpen}
+        presetBhk={presetConfig}
+        presetNonce={presetNonce}
+        sourceCta={enquirySourceCta}
+        onUnlock={handleUnlock}
+        onClose={() => setEnquiryModalOpen(false)}
+      />
 
-      {legalModalType && (
-        <Suspense fallback={null}>
-          <LegalModal type={legalModalType} onClose={() => setLegalModalType(null)} />
-        </Suspense>
-      )}
+      <PlanZoomModal plan={zoomedPlan} onClose={() => setZoomedPlan(null)} />
     </div>
   );
 }
