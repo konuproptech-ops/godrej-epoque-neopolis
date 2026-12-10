@@ -36,14 +36,25 @@ export default function App() {
   const [popupCycleNonce, setPopupCycleNonce] = useState(0);
 
   const sectionNameInputRef = useRef<HTMLInputElement | null>(null);
+  const hasShownFirstPopupRef = useRef(false);
 
   useEffect(() => {
     setPresetConfig(getInitialConfigFromUrl());
   }, []);
 
-  // Automatically surface the enquiry popup every 15 seconds until submitted
+  // Track when any enquiry modal has opened so subsequent popups use the 15s interval
+  useEffect(() => {
+    if (enquiryModalOpen) {
+      hasShownFirstPopupRef.current = true;
+    }
+  }, [enquiryModalOpen]);
+
+  // First popup appears within 10 seconds (8s); subsequent popups appear every 15 seconds until submitted
   useEffect(() => {
     if (isUnlocked || enquiryModalOpen || zoomedPlan) return;
+
+    const isFirst = !hasShownFirstPopupRef.current;
+    const delayMs = isFirst ? 8000 : 15000;
 
     const timer = window.setTimeout(() => {
       const typingInPageForm = Boolean(document.activeElement?.closest('#enquiry'));
@@ -51,9 +62,10 @@ export default function App() {
         setPopupCycleNonce((n) => n + 1);
         return;
       }
-      setEnquirySourceCta('timed_popup_15s');
+      hasShownFirstPopupRef.current = true;
+      setEnquirySourceCta(isFirst ? 'timed_popup_initial' : 'timed_popup_15s');
       setEnquiryModalOpen(true);
-    }, 15000);
+    }, delayMs);
 
     return () => window.clearTimeout(timer);
   }, [isUnlocked, enquiryModalOpen, zoomedPlan, popupCycleNonce]);
@@ -119,7 +131,7 @@ export default function App() {
         {/* 1. Hero (Ink — architectural cutout showcase, zero inline form) */}
         <HeroSection onOpenEnquiry={(ctaId) => handleOpenEnquiry(ctaId)} />
 
-        {/* 2. Residences (Textured Champagne Limestone — EOI summary, compact blurred plan & form redirect) */}
+        {/* 2. Residences (Textured Champagne Limestone — cost sheet card, compact blurred plan & form redirect) */}
         <ResidencesSection
           initialConfig={presetConfig}
           isUnlocked={isUnlocked}

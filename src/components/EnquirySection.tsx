@@ -55,7 +55,7 @@ export function EnquirySection({
           <div className="lg:col-span-6 flex flex-col gap-5">
             <p className="text-xs uppercase tracking-[0.18em] text-[#B69156]">Enquire</p>
             <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl leading-tight text-[#F2EBD9]">
-              Unlock pricing, EOI benefits &amp; floor plans
+              Unlock pricing, cost sheet &amp; floor plans
             </h2>
             <p className="text-base leading-relaxed text-[#B5AA96] max-w-lg">
               Submit your preferred configuration and call window. Submitting unlocks every unit

@@ -54,10 +54,6 @@ export interface UnitType {
   utilityArea: string;
   saleableArea: string;
   priceFrom: string;
-  originalPrice: string;
-  eoiOffer: string;
-  spotOffer: string;
-  totalBenefit: string;
   imageKey: CampaignImage['key'];
   variants: UnitVariantSpec[];
 }
@@ -95,7 +91,7 @@ export const CONFIG = {
   taglineAccent: 'gold.',
   landArea: '5.02 acres', // Epoque_Flipchart.pdf p.5
   configurations: '3 & 4 BHK residences', // Epoque_Flipchart.pdf p.5
-  startingPrice: '₹2.60 Cr*', // Exclusive Pricing Chart
+  startingPrice: '₹2.75 Cr*', // Pricing Chart base price
   carpetSummary: '1,235 – 1,997 sq ft carpet', // unit_plan.pdf pp.2–15
   possession: '', // Not stated in Epoque_Flipchart.pdf or unit_plan.pdf
   reraNumber: 'P02400011291', // Epoque_Flipchart.pdf p.1; unit_plan.pdf p.20
@@ -410,11 +406,7 @@ export const UNITS: UnitType[] = [
     balconyArea: '55.52 sq ft',
     utilityArea: '51.52 sq ft',
     saleableArea: '1,960.00 sq ft',
-    priceFrom: '₹2.60 Cr*',
-    originalPrice: '₹2.75 Cr*',
-    eoiOffer: '8L',
-    spotOffer: '7L',
-    totalBenefit: '15L',
+    priceFrom: '₹2.75 Cr*',
     imageKey: 'plan-3bhk-premium',
     variants: [
       {
@@ -435,11 +427,7 @@ export const UNITS: UnitType[] = [
     balconyArea: '113.99 – 141.44 sq ft',
     utilityArea: '43.51 – 69.99 sq ft',
     saleableArea: '2,263.31 – 2,487.14 sq ft',
-    priceFrom: '₹3.10 Cr*',
-    originalPrice: '₹3.30 Cr*',
-    eoiOffer: '12L',
-    spotOffer: '8L',
-    totalBenefit: '20L',
+    priceFrom: '₹3.30 Cr*',
     imageKey: 'plan-3bhk-luxe',
     variants: [
       {
@@ -488,11 +476,7 @@ export const UNITS: UnitType[] = [
     balconyArea: '144.79 sq ft',
     utilityArea: '60.97 sq ft',
     saleableArea: '2,704.42 sq ft',
-    priceFrom: '₹3.60 Cr*',
-    originalPrice: '₹3.85 Cr*',
-    eoiOffer: '15L',
-    spotOffer: '10L',
-    totalBenefit: '25L',
+    priceFrom: '₹3.85 Cr*',
     imageKey: 'plan-3bhk-grande',
     variants: [
       {
@@ -513,11 +497,7 @@ export const UNITS: UnitType[] = [
     balconyArea: '205.28 sq ft',
     utilityArea: '57.70 sq ft',
     saleableArea: '3,147.79 sq ft',
-    priceFrom: '₹4.35 Cr*',
-    originalPrice: '₹4.65 Cr*',
-    eoiOffer: '20L',
-    spotOffer: '10L',
-    totalBenefit: '30L',
+    priceFrom: '₹4.65 Cr*',
     imageKey: 'plan-4bhk-luxe',
     variants: [
       {
@@ -538,11 +518,7 @@ export const UNITS: UnitType[] = [
     balconyArea: '135.29 – 151.77 sq ft',
     utilityArea: '62.25 – 83.83 sq ft',
     saleableArea: '3,208.13 – 3,236.03 sq ft',
-    priceFrom: '₹4.35 Cr*',
-    originalPrice: '₹4.65 Cr*',
-    eoiOffer: '20L',
-    spotOffer: '10L',
-    totalBenefit: '30L',
+    priceFrom: '₹4.65 Cr*',
     imageKey: 'plan-4bhk-grande',
     variants: [
       {
@@ -783,9 +759,9 @@ export const FAQS: FaqEntry[] = [
       'Godrej Epoque is located in Neopolis, Kokapet, Hyderabad (Survey No. 239 & 240, Plot No. 16, Kokapet, Gandipet, Ranga Reddy, 500075).',
   },
   {
-    question: 'What are the apartment sizes and current offer prices?',
+    question: 'What are the apartment sizes and base starting prices?',
     answer:
-      '3 BHK Premium (1,960 sq ft saleable) starts at ₹2.60 Cr* (post ₹15L benefit), 3 BHK Luxe (2,200–2,500 sq ft) at ₹3.10 Cr* (post ₹20L benefit), 3 BHK Grande (2,700 sq ft) at ₹3.60 Cr* (post ₹25L benefit), and 4 BHK (3,150–3,236 sq ft) at ₹4.35 Cr* (post ₹30L benefit). Unlock the complete cost sheet by submitting the enquiry form.',
+      '3 BHK Premium (1,960 sq ft saleable) starts at ₹2.75 Cr*, 3 BHK Luxe (2,200–2,500 sq ft) at ₹3.30 Cr*, 3 BHK Grande (2,700 sq ft) at ₹3.85 Cr*, and 4 BHK (3,150–3,236 sq ft) at ₹4.65 Cr*. Unlock the complete cost sheet by submitting the enquiry form.',
   },
   {
     question: 'What is the total land area of the project?',

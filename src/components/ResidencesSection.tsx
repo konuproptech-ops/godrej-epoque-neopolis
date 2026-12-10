@@ -90,7 +90,7 @@ export function ResidencesSection({
           })}
         </div>
 
-        {/* Active layout specs + calm EOI summary + compact floor plan preview */}
+        {/* Active layout specs + cost sheet card + compact floor plan preview */}
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           <div className="lg:col-span-6 flex flex-col gap-5">
             <div>
@@ -126,19 +126,22 @@ export function ResidencesSection({
               </dl>
             </div>
 
-            {/* Clear EOI Benefit Highlight + Compact "Know About Pricing" CTA */}
-            <div className="bg-white border border-neutral-200 border-l-4 border-l-[#B69156] p-4 sm:p-5 flex flex-col gap-3 shadow-xs">
+            {/* Cost Sheet & Base Pricing Card + Compact "Know About Pricing" CTA */}
+            <div className="bg-[#FAF6EE] border border-[#CBB99B] p-4 sm:p-5 flex flex-col gap-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <p className="text-xs uppercase tracking-[0.14em] text-[#8F6825] font-medium">
-                    EOI Benefit
+                    Pricing &amp; Cost Sheet
                   </p>
-                  <p className="mt-0.5 text-lg sm:text-xl font-medium text-[#1A1511] tabular-nums">
-                    ₹{activeUnit.totalBenefit} Total Benefit
-                  </p>
-                  <p className="mt-0.5 text-xs text-[#2B2117] tabular-nums">
-                    Includes ₹{activeUnit.eoiOffer} EOI Offer + ₹{activeUnit.spotOffer} 10% Spot Offer
-                  </p>
+                  {isUnlocked ? (
+                    <p className="mt-0.5 text-xl sm:text-2xl font-medium text-[#1A1511] tabular-nums">
+                      Starting {activeUnit.priceFrom}
+                    </p>
+                  ) : (
+                    <p className="mt-0.5 text-base sm:text-lg font-medium text-[#1A1511]">
+                      Complete Cost Sheet on Request
+                    </p>
+                  )}
                 </div>
 
                 {!isUnlocked && (
@@ -160,22 +163,7 @@ export function ResidencesSection({
                 )}
               </div>
 
-              {isUnlocked && (
-                <div className="pt-3 border-t border-[#1A1511]/15 grid grid-cols-2 gap-4 text-sm tabular-nums">
-                  <div>
-                    <span className="block text-xs text-[#2B2117]">Base Price</span>
-                    <span className="font-medium text-[#1A1511]">{activeUnit.originalPrice}</span>
-                  </div>
-                  <div>
-                    <span className="block text-xs text-[#2B2117]">New Offer Price</span>
-                    <span className="text-base font-semibold text-[#1A1511]">
-                      {activeUnit.priceFrom}
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              <p className="text-[11px] text-[#2B2117] leading-relaxed">
+              <p className="text-[11px] text-[#2B2117] leading-relaxed border-t border-[#1A1511]/10 pt-2.5">
                 {PRICING_NOTES.join(' ')}
               </p>
             </div>

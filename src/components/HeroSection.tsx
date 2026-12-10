@@ -57,10 +57,10 @@ export function HeroSection({onOpenEnquiry}: HeroSectionProps) {
               className="relative z-10 w-full max-w-[340px] h-auto max-h-[38dvh] object-contain object-bottom block mx-auto"
             />
 
-            {/* Single quiet anchored benefit ribbon at base of towers */}
+            {/* Single quiet anchored architectural ribbon at base of towers */}
             <div className="relative z-20 -mt-3 px-4 py-1.5 bg-[#0B0A09]/95 border border-[#B69156]/55 text-center">
               <span className="text-[11px] uppercase tracking-[0.14em] text-[#EFE2C8] tabular-nums">
-                EOI Benefit Up to ₹30L · The Grand Prism
+                Two Art Deco Towers · The Grand Prism
               </span>
             </div>
           </div>
@@ -124,7 +124,7 @@ export function HeroSection({onOpenEnquiry}: HeroSectionProps) {
                 <dd className="mt-1 text-lg lg:text-xl font-medium text-[#EFE2C8] tabular-nums">
                   {CONFIG.startingPrice}
                 </dd>
-                <dd className="mt-0.5 text-[11px] text-[#B5AA96]">Up to ₹30L EOI Benefit</dd>
+                <dd className="mt-0.5 text-[11px] text-[#B5AA96]">Indicative Base Price</dd>
               </div>
               <div>
                 <dt className="text-xs uppercase tracking-[0.12em] text-[#B5AA96]">Residences</dt>
@@ -147,7 +147,7 @@ export function HeroSection({onOpenEnquiry}: HeroSectionProps) {
                 onClick={handleScrollToResidences}
                 className="btn-champagne inline-flex items-center justify-center gap-2 min-h-[48px] px-6 text-xs uppercase tracking-[0.15em] font-medium transition-colors rounded-none cursor-pointer whitespace-nowrap"
               >
-                <span>Explore Plans &amp; Benefits</span>
+                <span>Explore Residences &amp; Plans</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
 

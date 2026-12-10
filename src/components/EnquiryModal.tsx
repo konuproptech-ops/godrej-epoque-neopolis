@@ -88,7 +88,7 @@ export function EnquiryModal({
           type="button"
           onClick={onClose}
           aria-label="Close enquiry dialog"
-          className="absolute top-2 right-2 z-10 inline-flex items-center justify-center w-8 h-8 text-[#5C5143] hover:text-[#1A1511] hover:bg-[#EFE6D5] transition-colors rounded-none cursor-pointer"
+          className="absolute top-1.5 right-2 z-10 inline-flex items-center justify-center w-8 h-8 text-[#D7CCB8] hover:text-white hover:bg-white/10 transition-colors rounded-none cursor-pointer"
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>
