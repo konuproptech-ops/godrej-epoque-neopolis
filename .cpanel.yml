@@ -1,4 +1,5 @@
 ---
 deployment:
   tasks:
-    - /bin/test -f dist/index.html && /bin/mkdir -p "$HOME/public_html/godrej-epoque-neopolis" && /bin/cp -R dist/. "$HOME/public_html/godrej-epoque-neopolis/"
+    - export DEPLOYPATH=$HOME/public_html/godrej-epoque-neopolis/
+    - /bin/cp -R dist/. $DEPLOYPATH
