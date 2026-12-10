@@ -16,6 +16,7 @@ export interface LeadFormInput {
   bhk: PreferredConfigOption;
   consent: boolean;
   sourceCta?: string;
+  formVariant?: 'hero' | 'section' | 'modal';
 }
 
 export interface LeadPayload extends LeadFormInput {
@@ -58,6 +59,7 @@ export function buildLeadPayload(input: LeadFormInput): LeadPayload {
     bhk: input.bhk,
     consent: input.consent,
     sourceCta: input.sourceCta,
+    formVariant: input.formVariant,
     utm_source: getParam(searchParams, 'utm_source'),
     utm_medium: getParam(searchParams, 'utm_medium'),
     utm_campaign: getParam(searchParams, 'utm_campaign'),
@@ -93,6 +95,7 @@ export async function submitLead(input: LeadFormInput): Promise<{ok: boolean; pa
     event_id: payload.event_id,
     bhk: payload.bhk,
     source_cta: payload.sourceCta || 'direct_form',
+    form_variant: payload.formVariant || 'section',
   });
 
   return {ok: true, payload};

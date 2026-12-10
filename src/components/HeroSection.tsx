@@ -1,5 +1,6 @@
 import {ArrowRight, Download} from 'lucide-react';
 import {CONFIG, IMAGE_CAPTION_STANDARD} from '../data';
+import {assetUrl} from '../lib/assetUrl';
 import {track} from '../lib/track';
 
 interface HeroSectionProps {
@@ -8,7 +9,7 @@ interface HeroSectionProps {
 
 export function HeroSection({onOpenEnquiry}: HeroSectionProps) {
   function handleScrollToResidences() {
-    track('cta_click', {cta_id: 'hero_explore'});
+    track('cta_click', {cta_id: 'hero_desktop_explore', viewport: 'desktop'});
     const target = document.getElementById('residences');
     if (target) {
       target.scrollIntoView({behavior: 'smooth', block: 'start'});
@@ -49,7 +50,7 @@ export function HeroSection({onOpenEnquiry}: HeroSectionProps) {
             />
 
             <img
-              src="/assets/aistudio/epoque_twin_towers_cutout.webp"
+              src={assetUrl('/assets/aistudio/epoque_twin_towers_cutout.webp')}
               alt="Godrej Epoque Art Deco twin towers cutout in Neopolis, Kokapet"
               width={853}
               height={533}
@@ -75,8 +76,12 @@ export function HeroSection({onOpenEnquiry}: HeroSectionProps) {
           <div className="grid grid-cols-2 gap-2.5">
             <button
               type="button"
-              data-cta="hero_explore"
-              onClick={handleScrollToResidences}
+              data-cta="hero_mobile_explore"
+              onClick={() => {
+                track('cta_click', {cta_id: 'hero_mobile_explore', viewport: 'mobile'});
+                const target = document.getElementById('residences');
+                if (target) target.scrollIntoView({behavior: 'smooth', block: 'start'});
+              }}
               className="btn-champagne inline-flex items-center justify-center gap-1.5 min-h-[46px] px-3 text-xs uppercase tracking-[0.12em] font-medium transition-colors rounded-none cursor-pointer"
             >
               <span>View Plans</span>
@@ -85,10 +90,10 @@ export function HeroSection({onOpenEnquiry}: HeroSectionProps) {
 
             <button
               type="button"
-              data-cta="hero_primary"
+              data-cta="hero_mobile_cost_sheet"
               onClick={() => {
-                track('cta_click', {cta_id: 'hero_primary'});
-                onOpenEnquiry('hero_primary');
+                track('cta_click', {cta_id: 'hero_mobile_cost_sheet', viewport: 'mobile'});
+                onOpenEnquiry('hero_mobile_cost_sheet');
               }}
               className="inline-flex items-center justify-center gap-1.5 min-h-[46px] px-3 border border-[#B69156]/55 text-[#EFE2C8] text-xs uppercase tracking-[0.12em] hover:border-[#EFE2C8] hover:text-white transition-colors rounded-none cursor-pointer"
             >
@@ -145,7 +150,7 @@ export function HeroSection({onOpenEnquiry}: HeroSectionProps) {
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
               <button
                 type="button"
-                data-cta="hero_explore"
+                data-cta="hero_desktop_explore"
                 onClick={handleScrollToResidences}
                 className="btn-champagne inline-flex items-center justify-center gap-2 min-h-[48px] px-6 text-xs uppercase tracking-[0.15em] font-medium transition-colors rounded-none cursor-pointer whitespace-nowrap"
               >
@@ -155,10 +160,10 @@ export function HeroSection({onOpenEnquiry}: HeroSectionProps) {
 
               <button
                 type="button"
-                data-cta="hero_primary"
+                data-cta="hero_desktop_cost_sheet"
                 onClick={() => {
-                  track('cta_click', {cta_id: 'hero_primary'});
-                  onOpenEnquiry('hero_primary');
+                  track('cta_click', {cta_id: 'hero_desktop_cost_sheet', viewport: 'desktop'});
+                  onOpenEnquiry('hero_desktop_cost_sheet');
                 }}
                 className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 border border-[#B69156]/55 text-[#EFE2C8] text-xs uppercase tracking-[0.15em] hover:border-[#EFE2C8] hover:text-white transition-colors rounded-none cursor-pointer whitespace-nowrap"
               >
@@ -187,7 +192,7 @@ export function HeroSection({onOpenEnquiry}: HeroSectionProps) {
 
               <figure className="relative z-10 w-full flex flex-col items-center">
                 <img
-                  src="/assets/aistudio/epoque_twin_towers_cutout.webp"
+                  src={assetUrl('/assets/aistudio/epoque_twin_towers_cutout.webp')}
                   alt="Godrej Epoque Art Deco twin towers cutout in Neopolis, Kokapet"
                   width={853}
                   height={533}

@@ -97,10 +97,13 @@ export function ThankYouPage({lead, onViewUnlockedPlans, onBackToSite}: ThankYou
             <button
               type="button"
               data-cta="thankyou_view_unlocked"
-              onClick={onViewUnlockedPlans}
+              onClick={() => {
+                track('cta_click', {cta_id: 'thankyou_view_unlocked', location: 'thank_you'});
+                onViewUnlockedPlans();
+              }}
               className="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-6 bg-[#161310] text-[#FAF6EE] text-xs uppercase tracking-[0.15em] font-medium hover:bg-[#2B2219] transition-colors rounded-none cursor-pointer"
             >
-              <span>View Unlocked Cost Sheet &amp; Floor Plans</span>
+              <span>View Cost Sheet &amp; Configurations</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
 
@@ -132,7 +135,11 @@ export function ThankYouPage({lead, onViewUnlockedPlans, onBackToSite}: ThankYou
           <div className="mt-5 pt-4 border-t border-[#E2D6C1] flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C5143]">
             <button
               type="button"
-              onClick={onBackToSite}
+              data-cta="thankyou_return_home"
+              onClick={() => {
+                track('cta_click', {cta_id: 'thankyou_return_home', location: 'thank_you'});
+                onBackToSite();
+              }}
               className="underline underline-offset-4 hover:text-[#14110E] cursor-pointer"
             >
               ← Return to Home Page

@@ -73,13 +73,18 @@ export function GallerySlideshowSection({onEnquire}: GallerySlideshowSectionProp
           <div className="flex flex-wrap gap-2" role="tablist" aria-label="Gallery categories">
             {CATEGORIES.map((cat) => {
               const active = selectedCategory === cat;
+              const ctaId = `gallery_tab_${cat.toLowerCase()}`;
               return (
                 <button
                   key={cat}
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => setSelectedCategory(cat)}
+                  data-cta={ctaId}
+                  onClick={() => {
+                    setSelectedCategory(cat);
+                    track('cta_click', {cta_id: ctaId, category: cat, location: 'gallery'});
+                  }}
                   className={`min-h-[42px] px-3.5 py-2 text-xs uppercase tracking-[0.12em] border transition-colors rounded-none cursor-pointer ${
                     active
                       ? 'bg-[#111111] border-[#111111] text-white font-medium'
@@ -127,7 +132,15 @@ export function GallerySlideshowSection({onEnquire}: GallerySlideshowSectionProp
               <button
                 type="button"
                 aria-label="Previous gallery image"
-                onClick={() => stepSlide(-1)}
+                data-cta="gallery_prev"
+                onClick={() => {
+                  stepSlide(-1);
+                  track('cta_click', {
+                    cta_id: 'gallery_prev',
+                    slide_id: currentSlide.id,
+                    location: 'gallery',
+                  });
+                }}
                 className="inline-flex items-center justify-center w-10 h-10 bg-white border border-neutral-300 text-[#111111] hover:border-[#111111] rounded-none cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" aria-hidden="true" />
@@ -135,7 +148,16 @@ export function GallerySlideshowSection({onEnquire}: GallerySlideshowSectionProp
               <button
                 type="button"
                 aria-label={isPlaying ? 'Pause slideshow' : 'Play slideshow'}
-                onClick={() => setIsPlaying((p) => !p)}
+                data-cta="gallery_play_pause"
+                onClick={() => {
+                  const next = !isPlaying;
+                  setIsPlaying(next);
+                  track('cta_click', {
+                    cta_id: 'gallery_play_pause',
+                    state: next ? 'play' : 'pause',
+                    location: 'gallery',
+                  });
+                }}
                 className="inline-flex items-center justify-center w-10 h-10 bg-white border border-neutral-300 text-[#111111] hover:border-[#111111] rounded-none cursor-pointer"
               >
                 {isPlaying ? (
@@ -147,7 +169,15 @@ export function GallerySlideshowSection({onEnquire}: GallerySlideshowSectionProp
               <button
                 type="button"
                 aria-label="Next gallery image"
-                onClick={() => stepSlide(1)}
+                data-cta="gallery_next"
+                onClick={() => {
+                  stepSlide(1);
+                  track('cta_click', {
+                    cta_id: 'gallery_next',
+                    slide_id: currentSlide.id,
+                    location: 'gallery',
+                  });
+                }}
                 className="inline-flex items-center justify-center w-10 h-10 bg-white border border-neutral-300 text-[#111111] hover:border-[#111111] rounded-none cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -166,10 +196,18 @@ export function GallerySlideshowSection({onEnquire}: GallerySlideshowSectionProp
             <button
               key={`${slide.id}-${idx}`}
               type="button"
+              data-cta={`gallery_marquee_${slide.id}`}
               onClick={() => {
                 setSelectedCategory('All');
                 const targetIdx = GALLERY_SLIDES.findIndex((s) => s.id === slide.id);
                 setActiveIndex(targetIdx >= 0 ? targetIdx : 0);
+                track('cta_click', {
+                  cta_id: `gallery_marquee_${slide.id}`,
+                  slide_id: slide.id,
+                  slide_title: slide.title,
+                  category: slide.category,
+                  location: 'gallery_marquee',
+                });
                 document.getElementById('gallery')?.scrollIntoView({behavior: 'smooth'});
               }}
               className="group w-[240px] sm:w-[280px] mx-2.5 flex flex-col text-left shrink-0 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#111111]"

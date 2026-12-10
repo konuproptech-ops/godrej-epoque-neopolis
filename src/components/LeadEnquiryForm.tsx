@@ -25,6 +25,20 @@ const CONFIG_OPTIONS: PreferredConfigOption[] = [
   '4 BHK Grande',
 ];
 
+// Exact Zoho CRM LEADCF161 picklist values
+const ZOHO_CONFIG_MAP: Record<PreferredConfigOption, string> = {
+  '3 BHK': '3BHK Premium',
+  '4 BHK': '4BHK Grande',
+  '3 BHK Premium': '3BHK Premium',
+  '3 BHK Luxe': '3BHK luxe',
+  '3 BHK Grande': '3BHK Grande',
+  '4 BHK Luxe': '4BHK Luxe',
+  '4 BHK Grande': '4BHK Grande',
+};
+
+const ZOHO_FORM_ACTION = 'https://crm.zoho.in/crm/WebToLeadForm';
+const ZOHO_RETURN_URL = 'https://godrej-epoque-neopolis-jet.vercel.app/thank-you';
+
 function normalizePresetOption(preset: PreferredConfigOption): PreferredConfigOption {
   if (preset === '4 BHK') return '4 BHK Grande';
   if (preset === '3 BHK') return '3 BHK Premium';
@@ -44,15 +58,26 @@ export function LeadEnquiryForm({
   const [bhk, setBhk] = useState<PreferredConfigOption>(() => normalizePresetOption(presetBhk));
   const [consent, setConsent] = useState(false); // Explicitly unticked on load
   const [honeypot, setHoneypot] = useState('');
+  const [zcGad, setZcGad] = useState('');
+  const [isSmartUrl, setIsSmartUrl] = useState(false);
 
   const [errorMsg, setErrorMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const startedRef = useRef(false);
+  const formRef = useRef<HTMLFormElement | null>(null);
 
   useEffect(() => {
     setBhk(normalizePresetOption(presetBhk));
   }, [presetBhk, presetNonce]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const gclid = params.get('gclid')?.trim() ?? '';
+    if (gclid) setZcGad(gclid);
+    if (params.get('service') === 'smarturl') setIsSmartUrl(true);
+  }, []);
 
   function handleFormStart() {
     if (!startedRef.current) {
@@ -70,6 +95,7 @@ export function LeadEnquiryForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (submitting) return;
     setErrorMsg('');
 
     const leadInput: LeadFormInput = {
@@ -78,6 +104,7 @@ export function LeadEnquiryForm({
       bhk,
       consent,
       sourceCta: sourceCta || `form_${variant}`,
+      formVariant: variant,
     };
 
     // Silent reject if bot filled honeypot
@@ -87,22 +114,43 @@ export function LeadEnquiryForm({
     }
 
     if (name.trim().length < 2) {
+      track('form_validation_error', {
+        form_variant: variant,
+        source_cta: leadInput.sourceCta,
+        error_reason: 'invalid_name',
+      });
       setErrorMsg('Please enter your full name.');
       return;
     }
 
     if (!/^[6-9]\d{9}$/.test(phone)) {
+      track('form_validation_error', {
+        form_variant: variant,
+        source_cta: leadInput.sourceCta,
+        error_reason: 'invalid_phone',
+      });
       setErrorMsg('Please enter a valid 10-digit Indian mobile number.');
       return;
     }
 
     if (!consent) {
+      track('form_validation_error', {
+        form_variant: variant,
+        source_cta: leadInput.sourceCta,
+        error_reason: 'missing_consent',
+      });
       setErrorMsg('Please tick the authorisation box before submitting.');
       return;
     }
 
     setSubmitting(true);
     try {
+      // Dispatch real Zoho CRM WebToLeadForm POST into persistent hidden iframe
+      if (formRef.current) {
+        formRef.current.submit();
+        await new Promise((resolve) => window.setTimeout(resolve, 350));
+      }
+
       await submitLead(leadInput);
       onSuccess?.(leadInput);
     } catch {
@@ -113,13 +161,57 @@ export function LeadEnquiryForm({
   }
 
   const isModal = variant === 'modal';
+  const isPrimarySectionForm = variant === 'section';
 
   return (
     <form
+      ref={formRef}
+      id={isPrimarySectionForm ? 'webform1320106000003487014' : `webform1320106000003487014_${variant}`}
+      name={isPrimarySectionForm ? 'WebToLeads1320106000003487014' : undefined}
+      action={ZOHO_FORM_ACTION}
+      method="POST"
+      acceptCharset="UTF-8"
+      target="zoho_crm_sink"
       onSubmit={handleSubmit}
       noValidate
       className="relative bg-[#FBF7EE] border border-[#CBB898] rounded-none text-[#1A1511] flex flex-col shadow-xl overflow-hidden"
     >
+      {/* Zoho CRM Required Hidden Tokens (Do not remove) */}
+      <input
+        type="hidden"
+        name="xnQsjsdp"
+        value="9f5fd3d77e8e9930a627e8452a16fb9720e81c5abd8ffbf4960a29eb35f4ecfb"
+      />
+      <input
+        type="hidden"
+        name="zc_gad"
+        id={isPrimarySectionForm ? 'zc_gad' : undefined}
+        value={zcGad}
+      />
+      <input
+        type="hidden"
+        name="xmIwtLD"
+        value="895c99739845e42d401ea71a4cbfcaa68fb035934a13a220c0e7929dde5472a92fd07a2db1b7c4ca2e9ec87d2c6cb4ba"
+      />
+      <input type="hidden" name="actionType" value="TGVhZHM=" />
+      <input type="hidden" name="returnURL" value={ZOHO_RETURN_URL} />
+      <input type="hidden" name="LEADCF161" value={ZOHO_CONFIG_MAP[bhk]} />
+      {isSmartUrl && <input type="hidden" name="service" value="smarturl" />}
+
+      {/* Zoho CRM Honeypot Field */}
+      <div className="sr-only" aria-hidden="true">
+        <label htmlFor={`aG9uZXlwb3Q_${variant}`}>Leave blank</label>
+        <input
+          id={`aG9uZXlwb3Q_${variant}`}
+          type="text"
+          name="aG9uZXlwb3Q"
+          tabIndex={-1}
+          autoComplete="off"
+          value={honeypot}
+          onChange={(e) => setHoneypot(e.target.value)}
+        />
+      </div>
+
       {/* Top Dark Architectural Header Band: KONU Marketing Partner on left */}
       <div
         className={`bg-[#14110E] text-[#F2EBD9] border-b border-[#B69156]/45 flex items-center justify-between gap-3 ${
@@ -183,21 +275,7 @@ export function LeadEnquiryForm({
           )}
         </div>
 
-        {/* Hidden honeypot field */}
-        <div className="sr-only" aria-hidden="true">
-          <label htmlFor={`website_${variant}`}>Company Website</label>
-          <input
-            id={`website_${variant}`}
-            type="text"
-            name="company_website"
-            tabIndex={-1}
-            autoComplete="off"
-            value={honeypot}
-            onChange={(e) => setHoneypot(e.target.value)}
-          />
-        </div>
-
-        {/* Full Name */}
+        {/* Full Name (Mapped to Zoho CRM "Last Name") */}
         <div className="flex flex-col gap-1">
           <label
             htmlFor={`lead_name_${variant}`}
@@ -212,7 +290,9 @@ export function LeadEnquiryForm({
             <input
               ref={inputRef}
               id={`lead_name_${variant}`}
+              name="Last Name"
               type="text"
+              maxLength={80}
               required
               autoComplete="name"
               placeholder="Enter your full name"
@@ -230,7 +310,7 @@ export function LeadEnquiryForm({
           </div>
         </div>
 
-        {/* Mobile Number */}
+        {/* Mobile Number (Mapped to Zoho CRM "Phone") */}
         <div className="flex flex-col gap-1">
           <label
             htmlFor={`lead_phone_${variant}`}
@@ -244,9 +324,10 @@ export function LeadEnquiryForm({
             </span>
             <input
               id={`lead_phone_${variant}`}
+              name="Phone"
               type="tel"
               inputMode="numeric"
-              maxLength={10}
+              maxLength={30}
               required
               autoComplete="tel-national"
               placeholder="10-digit mobile number"
@@ -260,7 +341,7 @@ export function LeadEnquiryForm({
           </div>
         </div>
 
-        {/* Configuration */}
+        {/* Configuration (Synced to hidden LEADCF161 with exact Zoho picklist keys) */}
         <div className="flex flex-col gap-1">
           <label
             htmlFor={`lead_config_${variant}`}
@@ -278,7 +359,13 @@ export function LeadEnquiryForm({
               onFocus={handleFormStart}
               onChange={(e) => {
                 handleFormStart();
-                setBhk(e.target.value as PreferredConfigOption);
+                const nextBhk = e.target.value as PreferredConfigOption;
+                setBhk(nextBhk);
+                track('form_config_select', {
+                  form_variant: variant,
+                  selected_bhk: nextBhk,
+                  zoho_value: ZOHO_CONFIG_MAP[nextBhk],
+                });
               }}
               className={`w-full pr-8 bg-transparent text-[#14110E] text-sm focus:outline-none rounded-none appearance-none cursor-pointer ${
                 isModal ? 'min-h-[38px]' : 'min-h-[44px]'

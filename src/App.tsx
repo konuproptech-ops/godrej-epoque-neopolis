@@ -9,19 +9,21 @@ import {Header} from './components/Header';
 import {HeroSection} from './components/HeroSection';
 import {LocationGodrejSection} from './components/LocationGodrejSection';
 import {MobileStickyBar} from './components/MobileStickyBar';
-import {PlanZoomModal} from './components/PlanZoomModal';
 import {ResidencesSection} from './components/ResidencesSection';
 import {ThankYouPage} from './components/ThankYouPage';
-import type {CampaignImage} from './data';
 import type {LeadFormInput, PreferredConfigOption} from './lib/submitLead';
+import {BASE_PATH} from './lib/assetUrl';
 import {track} from './lib/track';
 
 const STORAGE_KEY = 'epoque_lead_submission';
 const HOME_TITLE = 'Godrej Epoque | Neopolis, Hyderabad';
 const THANK_YOU_TITLE = 'Thank You | Godrej Epoque — Neopolis, Hyderabad';
+const HOME_PATH = `${BASE_PATH}/`;
+const THANK_YOU_PATH = `${BASE_PATH}/thank-you`;
 
 function isThankYouPath(pathname: string): boolean {
-  return pathname.replace(/\/+$/, '') === '/thank-you';
+  const normalized = pathname.replace(/\/+$/, '');
+  return normalized === THANK_YOU_PATH || normalized === '/thank-you';
 }
 
 function readStoredLead(): {lead: LeadFormInput | null; isUnlocked: boolean} {
@@ -52,21 +54,17 @@ export default function App() {
 
   const [presetConfig, setPresetConfig] = useState<PreferredConfigOption>(getInitialConfigFromUrl);
   const [presetNonce, setPresetNonce] = useState(0);
-  const [isUnlocked, setIsUnlocked] = useState<boolean>(
-    initialStored.isUnlocked || initialOnThankYou
-  );
+  const [isUnlocked, setIsUnlocked] = useState<boolean>(initialOnThankYou);
   const [submittedLead, setSubmittedLead] = useState<LeadFormInput | null>(initialStored.lead);
   const [showThankYou, setShowThankYou] = useState<boolean>(initialOnThankYou);
   const [enquiryModalOpen, setEnquiryModalOpen] = useState(false);
   const [enquirySourceCta, setEnquirySourceCta] = useState<string>('direct');
-  const [zoomedPlan, setZoomedPlan] = useState<{image: CampaignImage; title: string} | null>(
-    null
-  );
   const [enquirySectionVisible, setEnquirySectionVisible] = useState(false);
   const [popupCycleNonce, setPopupCycleNonce] = useState(0);
 
   const sectionNameInputRef = useRef<HTMLInputElement | null>(null);
   const hasShownFirstPopupRef = useRef(false);
+  const prevModalOpenRef = useRef(false);
 
   useEffect(() => {
     setPresetConfig(getInitialConfigFromUrl());
@@ -93,16 +91,21 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // Track when any enquiry modal has opened so subsequent popups use the 15s interval
+  // Track when any enquiry modal has opened so subsequent popups use the 15s interval + GTM impression
   useEffect(() => {
-    if (enquiryModalOpen) {
+    if (enquiryModalOpen && !prevModalOpenRef.current) {
       hasShownFirstPopupRef.current = true;
+      track('popup_impression', {
+        trigger_source: enquirySourceCta,
+        is_timed: enquirySourceCta.startsWith('timed_popup'),
+      });
     }
-  }, [enquiryModalOpen]);
+    prevModalOpenRef.current = enquiryModalOpen;
+  }, [enquiryModalOpen, enquirySourceCta]);
 
   // First popup appears within 10 seconds (8s); subsequent popups appear every 15 seconds until submitted
   useEffect(() => {
-    if (isUnlocked || showThankYou || enquiryModalOpen || zoomedPlan) return;
+    if (isUnlocked || showThankYou || enquiryModalOpen) return;
 
     const isFirst = !hasShownFirstPopupRef.current;
     const delayMs = isFirst ? 8000 : 15000;
@@ -119,7 +122,7 @@ export default function App() {
     }, delayMs);
 
     return () => window.clearTimeout(timer);
-  }, [isUnlocked, showThankYou, enquiryModalOpen, zoomedPlan, popupCycleNonce]);
+  }, [isUnlocked, showThankYou, enquiryModalOpen, popupCycleNonce]);
 
   const handleOpenEnquiry = useCallback((ctaId: string, config?: PreferredConfigOption) => {
     if (config) {
@@ -158,15 +161,16 @@ export default function App() {
 
       if (!isThankYouPath(window.location.pathname)) {
         const search = window.location.search || '';
-        window.history.pushState({view: 'thank-you'}, '', `/thank-you${search}`);
+        window.history.pushState({view: 'thank-you'}, '', `${THANK_YOU_PATH}${search}`);
       }
       document.title = THANK_YOU_TITLE;
       track('page_view', {
-        page_path: '/thank-you',
+        page_path: THANK_YOU_PATH,
         page_location: window.location.href,
         page_title: THANK_YOU_TITLE,
         bhk: lead.bhk,
         source_cta: lead.sourceCta || 'direct_form',
+        form_variant: lead.formVariant || 'section',
       });
       window.scrollTo({top: 0, behavior: 'instant'});
     }
@@ -181,9 +185,14 @@ export default function App() {
     if (typeof window !== 'undefined') {
       if (isThankYouPath(window.location.pathname)) {
         const search = window.location.search || '';
-        window.history.pushState({view: 'home'}, '', `/${search}`);
+        window.history.pushState({view: 'home'}, '', `${HOME_PATH}${search}`);
       }
       document.title = HOME_TITLE;
+      track('page_view', {
+        page_path: HOME_PATH,
+        page_location: window.location.href,
+        page_title: HOME_TITLE,
+      });
     }
     setShowThankYou(false);
 
@@ -199,73 +208,77 @@ export default function App() {
     }
   }, []);
 
-  if (showThankYou) {
-    return (
-      <ThankYouPage
-        lead={submittedLead}
-        onViewUnlockedPlans={() => navigateToHome('residences')}
-        onBackToSite={() => navigateToHome()}
-      />
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-[#0B0A09] text-[#F5F4F0] font-sans overflow-x-clip">
-      <Header onOpenEnquiry={(ctaId) => handleOpenEnquiry(ctaId)} />
-
-      <main>
-        {/* 1. Hero (Ink — architectural cutout showcase, zero inline form) */}
-        <HeroSection onOpenEnquiry={(ctaId) => handleOpenEnquiry(ctaId)} />
-
-        {/* 2. Residences (Textured Champagne Limestone — cost sheet card, compact blurred plan & form redirect) */}
-        <ResidencesSection
-          initialConfig={presetConfig}
-          isUnlocked={isUnlocked}
-          onZoomPlan={(image, title) => setZoomedPlan({image, title})}
-          onRedirectToForm={handleRedirectToForm}
-        />
-
-        {/* 3. Clubhouse + Outdoors (Ink) */}
-        <ClubhouseOutdoorsSection onEnquire={(ctaId) => handleOpenEnquiry(ctaId)} />
-
-        {/* 4. Visual Portfolio Slideshow & Floating Reel (Textured Champagne Limestone — all 21 renders) */}
-        <GallerySlideshowSection onEnquire={(ctaId) => handleOpenEnquiry(ctaId)} />
-
-        {/* 5. Location & Connectivity (Ink) */}
-        <LocationGodrejSection onBookVisit={(ctaId) => handleOpenEnquiry(ctaId)} />
-
-        {/* 6. Why Godrej + FAQ (Textured Champagne Limestone) */}
-        <FaqSection />
-
-        {/* 7. Dedicated Enquiry (Ink) */}
-        <EnquirySection
-          presetBhk={presetConfig}
-          presetNonce={presetNonce}
-          sourceCta={enquirySourceCta}
-          sectionNameInputRef={sectionNameInputRef}
-          onVisibilityChange={setEnquirySectionVisible}
-          onUnlock={handleUnlock}
-        />
-      </main>
-
-      {/* 8. Footer (Ink) */}
-      <Footer />
-
-      <MobileStickyBar
-        hidden={enquiryModalOpen || Boolean(zoomedPlan) || enquirySectionVisible}
-        onGetPrice={() => handleOpenEnquiry('sticky_get_price')}
+    <>
+      <iframe
+        name="zoho_crm_sink"
+        title="CRM Submission Frame"
+        tabIndex={-1}
+        aria-hidden="true"
+        className="hidden"
       />
+      {showThankYou ? (
+        <ThankYouPage
+          lead={submittedLead}
+          onViewUnlockedPlans={() => navigateToHome('residences')}
+          onBackToSite={() => navigateToHome()}
+        />
+      ) : (
+        <div className="min-h-screen bg-[#0B0A09] text-[#F5F4F0] font-sans overflow-x-clip">
+          <Header onOpenEnquiry={(ctaId) => handleOpenEnquiry(ctaId)} />
 
-      <EnquiryModal
-        isOpen={enquiryModalOpen}
-        presetBhk={presetConfig}
-        presetNonce={presetNonce}
-        sourceCta={enquirySourceCta}
-        onUnlock={handleUnlock}
-        onClose={() => setEnquiryModalOpen(false)}
-      />
+          <main>
+            {/* 1. Hero (Ink — architectural cutout showcase, zero inline form) */}
+            <HeroSection onOpenEnquiry={(ctaId) => handleOpenEnquiry(ctaId)} />
 
-      <PlanZoomModal plan={zoomedPlan} onClose={() => setZoomedPlan(null)} />
-    </div>
+            {/* 2. Residences (Textured Champagne Limestone — cost sheet card, blurred plan & form redirect) */}
+            <ResidencesSection
+              initialConfig={presetConfig}
+              isUnlocked={isUnlocked}
+              onRedirectToForm={handleRedirectToForm}
+            />
+
+            {/* 3. Clubhouse + Outdoors (Ink) */}
+            <ClubhouseOutdoorsSection onEnquire={(ctaId) => handleOpenEnquiry(ctaId)} />
+
+            {/* 4. Visual Portfolio Slideshow & Floating Reel (Textured Champagne Limestone — all 21 renders) */}
+            <GallerySlideshowSection onEnquire={(ctaId) => handleOpenEnquiry(ctaId)} />
+
+            {/* 5. Location & Connectivity (Ink) */}
+            <LocationGodrejSection onBookVisit={(ctaId) => handleOpenEnquiry(ctaId)} />
+
+            {/* 6. Why Godrej + FAQ (Textured Champagne Limestone) */}
+            <FaqSection />
+
+            {/* 7. Dedicated Enquiry (Ink) */}
+            <EnquirySection
+              presetBhk={presetConfig}
+              presetNonce={presetNonce}
+              sourceCta={enquirySourceCta}
+              sectionNameInputRef={sectionNameInputRef}
+              onVisibilityChange={setEnquirySectionVisible}
+              onUnlock={handleUnlock}
+            />
+          </main>
+
+          {/* 8. Footer (Ink) */}
+          <Footer />
+
+          <MobileStickyBar
+            hidden={enquiryModalOpen || enquirySectionVisible}
+            onGetPrice={() => handleOpenEnquiry('sticky_get_price')}
+          />
+
+          <EnquiryModal
+            isOpen={enquiryModalOpen}
+            presetBhk={presetConfig}
+            presetNonce={presetNonce}
+            sourceCta={enquirySourceCta}
+            onUnlock={handleUnlock}
+            onClose={() => setEnquiryModalOpen(false)}
+          />
+        </div>
+      )}
+    </>
   );
 }

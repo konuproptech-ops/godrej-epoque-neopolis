@@ -1,7 +1,6 @@
-import {ArrowRight, ZoomIn} from 'lucide-react';
+import {ArrowRight} from 'lucide-react';
 import {useEffect, useState} from 'react';
 import {
-  type CampaignImage,
   CONFIG,
   IMAGES,
   PRICING_NOTES,
@@ -16,14 +15,12 @@ import {SectionReveal} from './SectionReveal';
 interface ResidencesSectionProps {
   initialConfig?: PreferredConfigOption;
   isUnlocked: boolean;
-  onZoomPlan: (image: CampaignImage, title: string) => void;
   onRedirectToForm: (config: PreferredConfigOption, ctaId: string) => void;
 }
 
 export function ResidencesSection({
   initialConfig = '3 BHK Premium',
   isUnlocked,
-  onZoomPlan,
   onRedirectToForm,
 }: ResidencesSectionProps) {
   const [selectedId, setSelectedId] = useState<UnitType['id']>(() =>
@@ -205,64 +202,48 @@ export function ResidencesSection({
             </ul>
           </div>
 
-          {/* Right: Compact Floor Plan Preview (softly blurred & clean without heavy modal blocks) */}
+          {/* Right: Compact Floor Plan Preview (always blurred; clicking anywhere redirects to enquiry form) */}
           <div className="lg:col-span-6 flex flex-col gap-2 lg:items-end">
             <div className="w-full max-w-[540px] flex flex-col gap-2">
-              <div className="cutout-frame bg-white border border-[#1A1511]/20 p-3 sm:p-4 relative">
+              <div className="cutout-frame bg-white border border-[#1A1511]/20 p-3 sm:p-4 relative group cursor-pointer">
                 <img
                   src={planImage.src}
                   alt={planImage.alt}
                   loading="lazy"
                   decoding="async"
                   fetchPriority="low"
-                  className={`w-full h-auto max-h-[240px] sm:max-h-[280px] object-contain mx-auto block transition-all duration-300 ${
-                    isUnlocked ? 'blur-0 opacity-100' : 'blur-[5px] opacity-80 select-none pointer-events-none'
-                  }`}
+                  className="w-full h-auto max-h-[240px] sm:max-h-[280px] object-contain mx-auto block blur-[12px] scale-[1.03] opacity-70 select-none pointer-events-none"
                 />
 
-                {isUnlocked ? (
+                <div className="absolute inset-0 bg-[#FAF6EE]/45 flex flex-col items-center justify-center p-4 text-center">
                   <button
                     type="button"
-                    data-cta="plan_zoom"
+                    data-cta="residences_plans"
+                    aria-label={`View clear ${activeUnit.name} floor plan — redirect to enquiry form`}
                     onClick={() => {
-                      track('plan_zoom', {unit: activeUnit.name});
-                      onZoomPlan(planImage, activeUnit.name);
+                      track('cta_click', {
+                        cta_id: 'residences_plans',
+                        unit: activeUnit.name,
+                      });
+                      onRedirectToForm(activeUnit.name, 'residences_plans');
                     }}
-                    aria-label={`Zoom ${activeUnit.name} floor plan`}
-                    className="mt-3 sm:mt-0 sm:absolute sm:right-3 sm:bottom-3 inline-flex items-center justify-center gap-2 min-h-[40px] px-3.5 bg-[#161310] text-[#F5EAD5] text-xs uppercase tracking-[0.14em] hover:bg-[#2B2219] transition-colors rounded-none cursor-pointer"
+                    className="absolute inset-0 w-full h-full cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#161310] focus-visible:outline-offset-[-2px]"
+                  />
+                  <span className="relative z-10 pointer-events-none inline-flex items-center justify-center gap-2 min-h-[44px] px-5 bg-[#161310] text-[#F5EAD5] text-xs uppercase tracking-[0.14em] font-medium group-hover:bg-[#2B2219] transition-colors rounded-none shadow-sm">
+                    <span>View Clear Floor Plan</span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </span>
+                  <a
+                    href={CONFIG.whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-cta="plan_whatsapp"
+                    onClick={() => track('whatsapp_click', {cta_id: 'plan_whatsapp'})}
+                    className="relative z-10 mt-2.5 text-xs uppercase tracking-[0.12em] text-[#1A1511] underline underline-offset-4 bg-[#FAF6EE]/90 px-2.5 py-1 hover:text-[#2B2117]"
                   >
-                    <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Tap to zoom</span>
-                  </button>
-                ) : (
-                  <div className="absolute inset-0 bg-[#FAF6EE]/35 flex flex-col items-center justify-center p-4 text-center">
-                    <button
-                      type="button"
-                      data-cta="residences_plans"
-                      onClick={() => {
-                        track('cta_click', {
-                          cta_id: 'residences_plans',
-                          unit: activeUnit.name,
-                        });
-                        onRedirectToForm(activeUnit.name, 'residences_plans');
-                      }}
-                      className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 bg-[#161310] text-[#F5EAD5] text-xs uppercase tracking-[0.14em] font-medium hover:bg-[#2B2219] transition-colors rounded-none cursor-pointer shadow-sm"
-                    >
-                      <span>View Clear Floor Plan</span>
-                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                    </button>
-                    <a
-                      href={CONFIG.whatsappHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      data-cta="plan_whatsapp"
-                      onClick={() => track('whatsapp_click', {cta_id: 'plan_whatsapp'})}
-                      className="mt-2.5 text-xs uppercase tracking-[0.12em] text-[#1A1511] underline underline-offset-4 bg-[#FAF6EE]/90 px-2.5 py-1 hover:text-[#2B2117]"
-                    >
-                      Or get on WhatsApp
-                    </a>
-                  </div>
-                )}
+                    Or get on WhatsApp
+                  </a>
+                </div>
 
                 {/* Subtle bottom-left bronze fold accent */}
                 <svg

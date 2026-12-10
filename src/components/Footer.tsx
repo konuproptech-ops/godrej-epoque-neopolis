@@ -24,6 +24,8 @@ export function Footer() {
                   href={CONFIG.reraWebsiteUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-cta="footer_rera_link"
+                  onClick={() => track('cta_click', {cta_id: 'footer_rera_link', location: 'footer'})}
                   className="text-[#EFE2C8] underline underline-offset-4 hover:text-white"
                 >
                   {CONFIG.reraWebsiteLabel}

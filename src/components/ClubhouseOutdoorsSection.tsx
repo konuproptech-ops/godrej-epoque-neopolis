@@ -8,6 +8,7 @@ import {
   TERRACE_AMENITIES,
   type CampaignImage,
 } from '../data';
+import {assetUrl} from '../lib/assetUrl';
 import {track} from '../lib/track';
 import {CampaignImageFrame} from './CampaignImageFrame';
 import {SectionReveal} from './SectionReveal';
@@ -19,14 +20,14 @@ interface ClubhouseOutdoorsSectionProps {
 const ZONE_VISUALS: Record<string, CampaignImage> = {
   wellness: {
     key: 'clubhouse-exterior',
-    src: '/assets/aistudio/19_0cbf49fa.webp',
+    src: assetUrl('/assets/aistudio/19_0cbf49fa.webp'),
     alt: 'The Grand Prism spa, sauna, jacuzzi, and wellness sanctuary',
     caption: IMAGE_CAPTION_STANDARD,
   },
   sports: IMAGES.gym,
   work: {
     key: 'arrival',
-    src: '/assets/aistudio/11_b8bb3c31.webp',
+    src: assetUrl('/assets/aistudio/11_b8bb3c31.webp'),
     alt: 'The Grand Prism co-working spaces, conference room, and business lounge',
     caption: IMAGE_CAPTION_STANDARD,
   },
@@ -117,7 +118,15 @@ export function ClubhouseOutdoorsSection({onEnquire}: ClubhouseOutdoorsSectionPr
                     type="button"
                     role="tab"
                     aria-selected={active}
-                    onClick={() => setActiveClubId(group.id)}
+                    data-cta={`clubhouse_tab_${group.id}`}
+                    onClick={() => {
+                      setActiveClubId(group.id);
+                      track('cta_click', {
+                        cta_id: `clubhouse_tab_${group.id}`,
+                        zone_title: group.title,
+                        location: 'clubhouse',
+                      });
+                    }}
                     className={`min-h-[44px] px-4 py-2 text-xs uppercase tracking-[0.12em] border transition-colors rounded-none cursor-pointer ${
                       active
                         ? 'btn-champagne border-[#D9BA84] font-medium'
@@ -192,7 +201,15 @@ export function ClubhouseOutdoorsSection({onEnquire}: ClubhouseOutdoorsSectionPr
                       type="button"
                       role="tab"
                       aria-selected={active}
-                      onClick={() => setActiveLandscapeId(zone.id)}
+                      data-cta={`outdoors_tab_${zone.id}`}
+                      onClick={() => {
+                        setActiveLandscapeId(zone.id);
+                        track('cta_click', {
+                          cta_id: `outdoors_tab_${zone.id}`,
+                          zone_title: zone.label,
+                          location: 'outdoors',
+                        });
+                      }}
                       className={`min-h-[44px] px-3.5 py-2 text-xs uppercase tracking-[0.1em] border transition-colors rounded-none cursor-pointer ${
                         active
                           ? 'btn-champagne border-[#D9BA84] font-medium'
@@ -216,7 +233,16 @@ export function ClubhouseOutdoorsSection({onEnquire}: ClubhouseOutdoorsSectionPr
               <button
                 type="button"
                 aria-expanded={showAllAmenities}
-                onClick={() => setShowAllAmenities((prev) => !prev)}
+                data-cta="outdoors_amenity_directory_toggle"
+                onClick={() => {
+                  const nextState = !showAllAmenities;
+                  setShowAllAmenities(nextState);
+                  track('cta_click', {
+                    cta_id: 'outdoors_amenity_directory_toggle',
+                    state: nextState ? 'open' : 'close',
+                    location: 'outdoors',
+                  });
+                }}
                 className="self-start inline-flex items-center gap-2 min-h-[44px] text-xs uppercase tracking-[0.14em] text-[#EFE2C8] hover:text-white transition-colors cursor-pointer"
               >
                 <span>

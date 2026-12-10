@@ -5,14 +5,38 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
+  let resolvedBase = '/';
+
   return {
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/, generates static /thank-you/index.html route,
-      // and removes unused raw PNG/JPG/PDF duplicates from dist/ for fast deployment.
+      // Prefixes public asset paths in index.html & CSS with resolvedBase (e.g. /godrej-epoque-neopolis/),
+      // generates static /thank-you/index.html route, and removes unused raw PNG/JPG/PDF duplicates from dist/.
       {
         name: 'optimize-dist-and-thank-you-route',
+        configResolved(config) {
+          resolvedBase = config.base.endsWith('/') ? config.base : `${config.base}/`;
+        },
+        transformIndexHtml(html) {
+          if (resolvedBase === '/') return html;
+          return html.replace(
+            /(href|content)="\/(assets\/aistudio|images)\//g,
+            `$1="${resolvedBase}$2/`
+          );
+        },
+        generateBundle(_options, bundle) {
+          if (resolvedBase === '/') return;
+          for (const item of Object.values(bundle)) {
+            if (item.type === 'asset' && item.fileName.endsWith('.css')) {
+              const source = typeof item.source === 'string' ? item.source : item.source.toString();
+              item.source = source.replace(
+                /url\((['"]?)\/(assets\/aistudio|images)\//g,
+                `url($1${resolvedBase}$2/`
+              );
+            }
+          }
+        },
         apply: 'build',
         closeBundle(error?: Error): void {
           if (error) {

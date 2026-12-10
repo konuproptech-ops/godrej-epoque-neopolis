@@ -1,6 +1,7 @@
 import {X} from 'lucide-react';
-import {useEffect, useRef} from 'react';
+import {useCallback, useEffect, useRef} from 'react';
 import type {LeadFormInput, PreferredConfigOption} from '../lib/submitLead';
+import {track} from '../lib/track';
 import {LeadEnquiryForm} from './LeadEnquiryForm';
 
 interface EnquiryModalProps {
@@ -23,6 +24,18 @@ export function EnquiryModal({
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const nameInputRef = useRef<HTMLInputElement | null>(null);
 
+  const handleDismiss = useCallback(
+    (method: 'close_button' | 'backdrop' | 'escape') => {
+      track('modal_dismiss', {
+        cta_id: 'modal_close',
+        dismiss_method: method,
+        trigger_source: sourceCta || 'direct',
+      });
+      onClose();
+    },
+    [onClose, sourceCta]
+  );
+
   useEffect(() => {
     if (!isOpen) return;
 
@@ -37,7 +50,7 @@ export function EnquiryModal({
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        handleDismiss('escape');
         return;
       }
 
@@ -65,7 +78,7 @@ export function EnquiryModal({
       document.body.style.overflow = prevOverflow;
       previousActive?.focus?.();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, handleDismiss]);
 
   if (!isOpen) return null;
 
@@ -74,7 +87,7 @@ export function EnquiryModal({
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#0B0A09]/85 backdrop-blur-sm"
       role="presentation"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) handleDismiss('backdrop');
       }}
     >
       <div
@@ -86,7 +99,8 @@ export function EnquiryModal({
       >
         <button
           type="button"
-          onClick={onClose}
+          data-cta="modal_close"
+          onClick={() => handleDismiss('close_button')}
           aria-label="Close enquiry dialog"
           className="absolute top-1.5 right-2 z-10 inline-flex items-center justify-center w-8 h-8 text-[#D7CCB8] hover:text-white hover:bg-white/10 transition-colors rounded-none cursor-pointer"
         >

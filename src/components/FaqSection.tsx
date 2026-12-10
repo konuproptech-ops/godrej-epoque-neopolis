@@ -1,6 +1,7 @@
 import {Minus, Plus} from 'lucide-react';
 import {useState} from 'react';
 import {FAQS, WHY_GODREJ} from '../data';
+import {track} from '../lib/track';
 import {SectionReveal} from './SectionReveal';
 
 export function FaqSection() {
@@ -57,7 +58,18 @@ export function FaqSection() {
                   <button
                     type="button"
                     aria-expanded={expanded}
-                    onClick={() => setOpenIndex(expanded ? null : idx)}
+                    data-cta={`faq_item_${idx}`}
+                    onClick={() => {
+                      const nextExpanded = !expanded;
+                      setOpenIndex(expanded ? null : idx);
+                      track('cta_click', {
+                        cta_id: `faq_item_${idx}`,
+                        question_index: idx,
+                        question: item.question,
+                        state: nextExpanded ? 'open' : 'close',
+                        location: 'faq',
+                      });
+                    }}
                     className="w-full min-h-[54px] py-4 flex items-center justify-between gap-4 text-left text-base sm:text-lg text-[#1A1511] hover:text-[#2B2117] transition-colors rounded-none cursor-pointer"
                   >
                     <span>{item.question}</span>

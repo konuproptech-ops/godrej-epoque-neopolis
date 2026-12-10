@@ -2,6 +2,7 @@
 // 1. Epoque_Flipchart_6c670edd.pdf (31 pages)
 // 2. unit_plan_e58eb65c.pdf (20 pages)
 // 3. Exclusive Pricing Chart (image_9f43b13f.png)
+import {assetUrl} from './lib/assetUrl';
 
 export type BhkGroup = '3 BHK' | '4 BHK';
 
@@ -108,9 +109,9 @@ export const CONFIG = {
   // Optional CRM webhook URL; when empty, submissions log cleanly and confirm on-screen.
   leadEndpoint: '',
   brandLogos: {
-    epoque: '/assets/aistudio/godrej-epoque-logo_47063e71.webp',
-    godrejProperty: '/assets/aistudio/godrej-logo_04e2b82b.webp',
-    konu: '/assets/aistudio/konu-logo-transparent.webp',
+    epoque: assetUrl('/assets/aistudio/godrej-epoque-logo_47063e71.webp'),
+    godrejProperty: assetUrl('/assets/aistudio/godrej-logo_04e2b82b.webp'),
+    konu: assetUrl('/assets/aistudio/konu-logo-transparent.webp'),
   },
 } as const;
 
@@ -121,55 +122,55 @@ export const IMAGE_CAPTION_MAP =
 export const IMAGES: Record<CampaignImage['key'], CampaignImage> = {
   'hero-tower': {
     key: 'hero-tower',
-    src: '/images/hero-tower.webp',
+    src: assetUrl('/images/hero-tower.webp'),
     alt: 'Godrej Epoque facade at dusk in Neopolis, Kokapet, Hyderabad',
     caption: IMAGE_CAPTION_STANDARD,
   },
   arrival: {
     key: 'arrival',
-    src: '/images/arrival.webp',
+    src: assetUrl('/images/arrival.webp'),
     alt: 'Godrej Epoque fluted wood reception and arrival café lounge',
     caption: IMAGE_CAPTION_STANDARD,
   },
   'clubhouse-exterior': {
     key: 'clubhouse-exterior',
-    src: '/images/clubhouse-exterior.webp',
+    src: assetUrl('/images/clubhouse-exterior.webp'),
     alt: 'The Grand Prism poolside deck and clubhouse terrace at Godrej Epoque',
     caption: IMAGE_CAPTION_STANDARD,
   },
   staircase: {
     key: 'staircase',
-    src: '/images/staircase.webp',
+    src: assetUrl('/images/staircase.webp'),
     alt: 'The Grand Salon illuminated arches and lounge inside The Grand Prism',
     caption: IMAGE_CAPTION_STANDARD,
   },
   banquet: {
     key: 'banquet',
-    src: '/images/banquet.webp',
+    src: assetUrl('/images/banquet.webp'),
     alt: 'Banquet Hall inside The Grand Prism clubhouse at Godrej Epoque',
     caption: IMAGE_CAPTION_STANDARD,
   },
   gym: {
     key: 'gym',
-    src: '/images/gym.webp',
+    src: assetUrl('/images/gym.webp'),
     alt: 'Fitness gym inside The Grand Prism clubhouse at Godrej Epoque',
     caption: IMAGE_CAPTION_STANDARD,
   },
   outdoor: {
     key: 'outdoor',
-    src: '/images/outdoor.webp',
+    src: assetUrl('/images/outdoor.webp'),
     alt: 'Godrej Epoque landscaped outdoor gardens and walkways',
     caption: IMAGE_CAPTION_STANDARD,
   },
   terrace: {
     key: 'terrace',
-    src: '/images/terrace.webp',
+    src: assetUrl('/images/terrace.webp'),
     alt: 'Godrej Epoque rooftop pool terrace cabanas and twilight deck',
     caption: IMAGE_CAPTION_STANDARD,
   },
   'site-plan': {
     key: 'site-plan',
-    src: '/images/site-plan.webp',
+    src: assetUrl('/images/site-plan.webp'),
     alt: 'Godrej Epoque aerial masterplan showing towers, clubhouse, and open greens',
     caption: IMAGE_CAPTION_STANDARD,
   },
@@ -181,31 +182,31 @@ export const IMAGES: Record<CampaignImage['key'], CampaignImage> = {
   },
   'plan-3bhk-premium': {
     key: 'plan-3bhk-premium',
-    src: '/images/plan-3bhk-premium.webp',
+    src: assetUrl('/images/plan-3bhk-premium.webp'),
     alt: 'Godrej Epoque 3 BHK Premium unit floor plan',
     caption: IMAGE_CAPTION_STANDARD,
   },
   'plan-3bhk-luxe': {
     key: 'plan-3bhk-luxe',
-    src: '/images/plan-3bhk-luxe.webp',
+    src: assetUrl('/images/plan-3bhk-luxe.webp'),
     alt: 'Godrej Epoque 3 BHK Luxe unit floor plan',
     caption: IMAGE_CAPTION_STANDARD,
   },
   'plan-3bhk-grande': {
     key: 'plan-3bhk-grande',
-    src: '/images/plan-3bhk-grande.webp',
+    src: assetUrl('/images/plan-3bhk-grande.webp'),
     alt: 'Godrej Epoque 3 BHK Grande unit floor plan',
     caption: IMAGE_CAPTION_STANDARD,
   },
   'plan-4bhk-luxe': {
     key: 'plan-4bhk-luxe',
-    src: '/images/plan-4bhk-luxe.webp',
+    src: assetUrl('/images/plan-4bhk-luxe.webp'),
     alt: 'Godrej Epoque 4 BHK Luxe unit floor plan',
     caption: IMAGE_CAPTION_STANDARD,
   },
   'plan-4bhk-grande': {
     key: 'plan-4bhk-grande',
-    src: '/images/plan-4bhk-grande.webp',
+    src: assetUrl('/images/plan-4bhk-grande.webp'),
     alt: 'Godrej Epoque 4 BHK Grande unit floor plan',
     caption: IMAGE_CAPTION_STANDARD,
   },
@@ -218,7 +219,7 @@ export const GALLERY_SLIDES: GallerySlide[] = [
     category: 'Architecture',
     title: 'Crown Facade at Dusk',
     subtitle: 'Illuminated Art Deco bronze filigree crowning Neopolis',
-    src: '/images/hero-tower.webp',
+    src: assetUrl('/images/hero-tower.webp'),
     alt: 'Godrej Epoque crown facade render at twilight',
   },
   {
@@ -226,7 +227,7 @@ export const GALLERY_SLIDES: GallerySlide[] = [
     category: 'Clubhouse',
     title: 'Grand Arrivals & Barista Café',
     subtitle: 'Fluted timber reception lobby and artisanal coffee counter',
-    src: '/assets/aistudio/8_7b4725b5.webp',
+    src: assetUrl('/assets/aistudio/8_7b4725b5.webp'),
     alt: 'Grand Arrivals fluted wood reception and barista lounge',
   },
   {
@@ -234,7 +235,7 @@ export const GALLERY_SLIDES: GallerySlide[] = [
     category: 'Clubhouse',
     title: 'The Grand Salon & Piano Lounge',
     subtitle: 'Gilded arches and twilight social entertaining lounge',
-    src: '/assets/aistudio/3_92dff81a.webp',
+    src: assetUrl('/assets/aistudio/3_92dff81a.webp'),
     alt: 'The Grand Salon Art Deco lounge and piano bar',
   },
   {
@@ -242,7 +243,7 @@ export const GALLERY_SLIDES: GallerySlide[] = [
     category: 'Outdoors',
     title: 'Infinity & Kids’ Pool Deck',
     subtitle: 'Sun loungers, cabanas, and temperature-controlled waters',
-    src: '/assets/aistudio/4_841f856c.webp',
+    src: assetUrl('/assets/aistudio/4_841f856c.webp'),
     alt: 'Landscaped swimming pool and kids pool deck',
   },
   {
@@ -250,7 +251,7 @@ export const GALLERY_SLIDES: GallerySlide[] = [
     category: 'Clubhouse',
     title: 'The Grand Banquet Hall',
     subtitle: 'Coffered ceilings curated for private celebrations',
-    src: '/assets/aistudio/12_91102fef.webp',
+    src: assetUrl('/assets/aistudio/12_91102fef.webp'),
     alt: 'Grand Banquet Hall celebration venue',
   },
   {
@@ -258,7 +259,7 @@ export const GALLERY_SLIDES: GallerySlide[] = [
     category: 'Clubhouse',
     title: 'Skyline Cardio & Strength Gym',
     subtitle: 'Sunset-facing cardio deck and athletic training zone',
-    src: '/assets/aistudio/9_30021ad2.webp',
+    src: assetUrl('/assets/aistudio/9_30021ad2.webp'),
     alt: 'Panoramic sunset gym overlooking Neopolis',
   },
   {
@@ -266,7 +267,7 @@ export const GALLERY_SLIDES: GallerySlide[] = [
     category: 'Clubhouse',
     title: 'Strength & Conditioning Room',
     subtitle: 'Dedicated free weights and functional athletic studio',
-    src: '/assets/aistudio/15_d9141bb0.webp',
+    src: assetUrl('/assets/aistudio/15_d9141bb0.webp'),
     alt: 'Strength training studio inside The Grand Prism',
   },
   {
@@ -274,7 +275,7 @@ export const GALLERY_SLIDES: GallerySlide[] = [
     category: 'Clubhouse',
     title: 'Reformer Pilates Sanctuary',
     subtitle: 'Natural daylight wellness and core movement studio',
-    src: '/assets/aistudio/1_2a1daeb8.webp',
+    src: assetUrl('/assets/aistudio/1_2a1daeb8.webp'),
     alt: 'Reformer Pilates wellness studio',
   },
   {
@@ -282,7 +283,7 @@ export const GALLERY_SLIDES: GallerySlide[] = [
     category: 'Clubhouse',
     title: 'Stone & Marble Spa Suite',
     subtitle: 'Candlelit private treatment rooms for complete restoration',
-    src: '/assets/aistudio/19_0cbf49fa.webp',
+    src: assetUrl('/assets/aistudio/19_0cbf49fa.webp'),
     alt: 'Luxury candlelit spa suite',
   },
   {
@@ -290,7 +291,7 @@ export const GALLERY_SLIDES: GallerySlide[] = [
     category: 'Clubhouse',
     title: 'Cedarwood Thermal Sauna',
     subtitle: 'Warm timber sauna and thermal relaxation deck',
-    src: '/assets/aistudio/20_9a3d094d.webp',
+    src: assetUrl('/assets/aistudio/20_9a3d094d.webp'),
     alt: 'Nordic cedarwood sauna lounge',
   },
   {
@@ -298,7 +299,7 @@ export const GALLERY_SLIDES: GallerySlide[] = [
     category: 'Clubhouse',
     title: 'Hydrotherapy Jacuzzi Sanctuary',
     subtitle: 'Indoor candlelit hydrotherapy relaxation pool',
-    src: '/assets/aistudio/17_f2ca870f.webp',
+    src: assetUrl('/assets/aistudio/17_f2ca870f.webp'),
     alt: 'Indoor Jacuzzi hydrotherapy suite',
   },
   {
@@ -306,7 +307,7 @@ export const GALLERY_SLIDES: GallerySlide[] = [
     category: 'Residences',
     title: 'Residents’ Timber Lounge',
     subtitle: 'Walnut panelling and veined marble conversation seating',
-    src: '/assets/aistudio/2_11209add.webp',
+    src: assetUrl('/assets/aistudio/2_11209add.webp'),
     alt: 'Warm walnut and marble resident lounge',
   },
   {
@@ -314,7 +315,7 @@ export const GALLERY_SLIDES: GallerySlide[] = [
     category: 'Residences',
     title: 'Signature Master Bedroom Suite',
     subtitle: 'Backlit marble headboard and bespoke walnut wardrobe joinery',
-    src: '/assets/aistudio/18_93255500.webp',
+    src: assetUrl('/assets/aistudio/18_93255500.webp'),
     alt: 'Master suite with backlit marble headboard',
   },
   {
@@ -322,7 +323,7 @@ export const GALLERY_SLIDES: GallerySlide[] = [
     category: 'Clubhouse',
     title: 'Co-Working & Study Lounge',
     subtitle: 'Glass-partitioned workspaces and private focus pods',
-    src: '/assets/aistudio/11_b8bb3c31.webp',
+    src: assetUrl('/assets/aistudio/11_b8bb3c31.webp'),
     alt: 'Timber co-working and collaboration suite',
   },
   {
@@ -330,7 +331,7 @@ export const GALLERY_SLIDES: GallerySlide[] = [
     category: 'Clubhouse',
     title: 'Executive Business Lounge',
     subtitle: 'Quiet espresso bar with west-facing sunset skyline views',
-    src: '/assets/aistudio/10_eb72eb06.webp',
+    src: assetUrl('/assets/aistudio/10_eb72eb06.webp'),
     alt: 'Executive business lounge',
   },
   {
@@ -338,7 +339,7 @@ export const GALLERY_SLIDES: GallerySlide[] = [
     category: 'Clubhouse',
     title: 'Executive Boardroom',
     subtitle: 'Private conference suite for uninterrupted leadership calls',
-    src: '/assets/aistudio/16_d6529fed.webp',
+    src: assetUrl('/assets/aistudio/16_d6529fed.webp'),
     alt: 'Executive conference boardroom',
   },
   {
@@ -346,7 +347,7 @@ export const GALLERY_SLIDES: GallerySlide[] = [
     category: 'Clubhouse',
     title: 'Private AV & Cinema Room',
     subtitle: 'Acoustic-panelled theatre with tiered leather recliners',
-    src: '/assets/aistudio/13_4ec0c708.webp',
+    src: assetUrl('/assets/aistudio/13_4ec0c708.webp'),
     alt: 'Private cinema screening theatre',
   },
   {
@@ -354,7 +355,7 @@ export const GALLERY_SLIDES: GallerySlide[] = [
     category: 'Clubhouse',
     title: 'Championship Billiards Parlour',
     subtitle: 'Games lounge crafted for relaxed evening matches',
-    src: '/assets/aistudio/14_585b9118.webp',
+    src: assetUrl('/assets/aistudio/14_585b9118.webp'),
     alt: 'Art Deco billiards parlour',
   },
   {
@@ -362,7 +363,7 @@ export const GALLERY_SLIDES: GallerySlide[] = [
     category: 'Clubhouse',
     title: 'Indoor Badminton Courts',
     subtitle: 'Full-height indoor wooden badminton courts',
-    src: '/assets/aistudio/7_2b67d268.webp',
+    src: assetUrl('/assets/aistudio/7_2b67d268.webp'),
     alt: 'Indoor badminton court',
   },
   {
@@ -370,7 +371,7 @@ export const GALLERY_SLIDES: GallerySlide[] = [
     category: 'Clubhouse',
     title: 'Glass-Walled Squash Court',
     subtitle: 'Regulation indoor squash arena inside The Grand Prism',
-    src: '/assets/aistudio/5_2a661c2f.webp',
+    src: assetUrl('/assets/aistudio/5_2a661c2f.webp'),
     alt: 'Glass-walled squash court',
   },
   {
@@ -378,7 +379,7 @@ export const GALLERY_SLIDES: GallerySlide[] = [
     category: 'Clubhouse',
     title: 'Movement, Dance & Zumba Room',
     subtitle: 'Mirrored studio bathed in warm natural light',
-    src: '/assets/aistudio/6_0d4a469c.webp',
+    src: assetUrl('/assets/aistudio/6_0d4a469c.webp'),
     alt: 'Dance and Zumba movement studio',
   },
 ];

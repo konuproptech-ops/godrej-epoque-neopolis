@@ -20,6 +20,8 @@ export function Header({onOpenEnquiry}: HeaderProps) {
         <div className="flex items-center gap-3 sm:gap-4 min-w-0">
           <a
             href="#hero"
+            data-cta="header_logo"
+            onClick={() => track('cta_click', {cta_id: 'header_logo', location: 'header'})}
             className="flex items-center gap-2.5 shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#EFE2C8]"
             aria-label="Godrej Epoque — Home"
           >
