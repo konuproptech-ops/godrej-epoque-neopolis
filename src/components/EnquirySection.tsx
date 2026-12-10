@@ -58,7 +58,7 @@ export function EnquirySection({
               Unlock pricing, cost sheet &amp; floor plans
             </h2>
             <p className="text-base leading-relaxed text-[#B5AA96] max-w-lg">
-              Submit your preferred configuration and call window. Submitting unlocks every unit
+              Submit your details and preferred configuration. Submitting unlocks every unit
               plan and cost sheet breakup on this page, and a {CONFIG.marketingPartner} advisor
               will follow up with availability.
             </p>

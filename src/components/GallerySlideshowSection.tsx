@@ -100,6 +100,8 @@ export function GallerySlideshowSection({onEnquire}: GallerySlideshowSectionProp
               key={currentSlide.id}
               src={currentSlide.src}
               alt={currentSlide.alt}
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover object-center animate-kenburns block"
             />
           </div>
@@ -172,11 +174,13 @@ export function GallerySlideshowSection({onEnquire}: GallerySlideshowSectionProp
               }}
               className="group w-[240px] sm:w-[280px] mx-2.5 flex flex-col text-left shrink-0 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#111111]"
             >
-              <div className="w-full aspect-[4/3] bg-[#0B0A09] border border-neutral-200 overflow-hidden">
+              <div className="w-full aspect-[16/9] bg-[#0B0A09] border border-neutral-200 overflow-hidden">
                 <img
                   src={slide.src}
                   alt={slide.alt}
                   loading="lazy"
+                  decoding="async"
+                  fetchPriority="low"
                   className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300 block"
                 />
               </div>

@@ -1,8 +1,6 @@
 import {CONFIG} from '../data';
 import {track} from './track';
 
-export type CallTimeOption = 'Morning' | 'Afternoon' | 'Evening';
-
 export type PreferredConfigOption =
   | '3 BHK'
   | '4 BHK'
@@ -16,7 +14,6 @@ export interface LeadFormInput {
   name: string;
   phone: string;
   bhk: PreferredConfigOption;
-  call_time: CallTimeOption;
   consent: boolean;
   sourceCta?: string;
 }
@@ -59,7 +56,6 @@ export function buildLeadPayload(input: LeadFormInput): LeadPayload {
     name: input.name.trim(),
     phone: input.phone.replace(/\D/g, ''),
     bhk: input.bhk,
-    call_time: input.call_time,
     consent: input.consent,
     sourceCta: input.sourceCta,
     utm_source: getParam(searchParams, 'utm_source'),
@@ -96,7 +92,6 @@ export async function submitLead(input: LeadFormInput): Promise<{ok: boolean; pa
   track('form_submit', {
     event_id: payload.event_id,
     bhk: payload.bhk,
-    call_time: payload.call_time,
     source_cta: payload.sourceCta || 'direct_form',
   });
 

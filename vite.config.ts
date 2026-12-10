@@ -9,11 +9,10 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // Copies src/assets into dist/, generates static /thank-you/index.html route,
+      // and removes unused raw PNG/JPG/PDF duplicates from dist/ for fast deployment.
       {
-        name: 'copy-unbundled-src-assets',
+        name: 'optimize-dist-and-thank-you-route',
         apply: 'build',
         closeBundle(error?: Error): void {
           if (error) {
@@ -24,6 +23,28 @@ export default defineConfig(() => {
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+
+          // Serve /thank-you cleanly with HTTP 200 on static hosts & deployments
+          const distIndex = path.join(distDir, 'index.html');
+          const thankYouDir = path.join(distDir, 'thank-you');
+          if (fs.existsSync(distIndex)) {
+            fs.mkdirSync(thankYouDir, {recursive: true});
+            fs.copyFileSync(distIndex, path.join(thankYouDir, 'index.html'));
+          }
+
+          // Prune unused multi-megabyte raw source PNG/JPG/PDF assets from dist/
+          const pruneDirs = [
+            path.join(distDir, 'assets', 'aistudio'),
+            path.join(distDir, 'images'),
+          ];
+          for (const dir of pruneDirs) {
+            if (!fs.existsSync(dir)) continue;
+            for (const entry of fs.readdirSync(dir)) {
+              if (/\.(png|jpg|jpeg|pdf)$/i.test(entry)) {
+                fs.rmSync(path.join(dir, entry), {force: true});
+              }
+            }
           }
         },
       },

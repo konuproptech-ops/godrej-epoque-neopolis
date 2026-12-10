@@ -49,10 +49,12 @@ export function HeroSection({onOpenEnquiry}: HeroSectionProps) {
             />
 
             <img
-              src="/assets/aistudio/epoque_twin_towers_cutout.png"
+              src="/assets/aistudio/epoque_twin_towers_cutout.webp"
               alt="Godrej Epoque Art Deco twin towers cutout in Neopolis, Kokapet"
+              width={853}
+              height={533}
               loading="eager"
-              decoding="sync"
+              decoding="async"
               fetchPriority="high"
               className="relative z-10 w-full max-w-[340px] h-auto max-h-[38dvh] object-contain object-bottom block mx-auto"
             />
@@ -185,10 +187,12 @@ export function HeroSection({onOpenEnquiry}: HeroSectionProps) {
 
               <figure className="relative z-10 w-full flex flex-col items-center">
                 <img
-                  src="/assets/aistudio/epoque_twin_towers_cutout.png"
+                  src="/assets/aistudio/epoque_twin_towers_cutout.webp"
                   alt="Godrej Epoque Art Deco twin towers cutout in Neopolis, Kokapet"
+                  width={853}
+                  height={533}
                   loading="eager"
-                  decoding="sync"
+                  decoding="async"
                   fetchPriority="high"
                   className="w-full max-w-[580px] h-auto max-h-[calc(100dvh-160px)] lg:max-h-[calc(100dvh-136px)] object-contain object-bottom block mx-auto"
                 />

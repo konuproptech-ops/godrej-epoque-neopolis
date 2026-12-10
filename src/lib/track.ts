@@ -5,6 +5,7 @@ declare global {
 }
 
 export type TrackEventName =
+  | 'page_view'
   | 'cta_click'
   | 'form_start'
   | 'form_submit'

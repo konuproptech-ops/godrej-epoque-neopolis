@@ -38,8 +38,8 @@ export function CampaignImageFrame({
             src={image.src}
             alt={image.alt}
             loading={priority ? 'eager' : 'lazy'}
-            decoding={priority ? 'sync' : 'async'}
-            fetchPriority={priority ? 'high' : 'auto'}
+            decoding="async"
+            fetchPriority={priority ? 'high' : 'low'}
             onError={() => setFailed(true)}
             className="w-full h-full object-cover object-center block"
           />

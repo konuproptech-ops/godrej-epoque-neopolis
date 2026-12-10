@@ -4,12 +4,14 @@ import type {LeadFormInput} from '../lib/submitLead';
 import {track} from '../lib/track';
 
 interface ThankYouPageProps {
-  lead: LeadFormInput;
+  lead: LeadFormInput | null;
   onViewUnlockedPlans: () => void;
   onBackToSite: () => void;
 }
 
 export function ThankYouPage({lead, onViewUnlockedPlans, onBackToSite}: ThankYouPageProps) {
+  const greeting = lead?.name?.trim() ? `Thank you, ${lead.name.trim()}.` : 'Thank you for your interest.';
+
   return (
     <div className="min-h-screen surface-ink flex flex-col justify-between py-8 sm:py-12 px-4 sm:px-6">
       <div className="max-w-2xl w-full mx-auto my-auto">
@@ -60,36 +62,33 @@ export function ThankYouPage({lead, onViewUnlockedPlans, onBackToSite}: ThankYou
             </div>
 
             <h1 className="mt-4 font-display text-3xl sm:text-5xl leading-[1.08] text-[#14110E]">
-              Thank you, {lead.name.trim()}.
+              {greeting}
             </h1>
 
             <p className="mt-3 text-sm sm:text-base leading-relaxed text-[#4A3F32] max-w-xl">
               Your enquiry for <strong className="font-medium text-[#14110E]">{CONFIG.projectName}</strong>{' '}
               in {CONFIG.locationShort} is confirmed. A {CONFIG.marketingPartner} advisor will
-              connect during your preferred <strong className="font-medium text-[#14110E]">{lead.call_time.toLowerCase()}</strong>{' '}
-              window with complete availability and pricing details.
+              connect with you shortly with complete availability and pricing details.
             </p>
           </div>
 
           {/* Submitted Details Summary Ledger */}
-          <dl className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 border-y border-[#E2D6C1] py-4 text-sm">
+          <dl className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 border-y border-[#E2D6C1] py-4 text-sm">
             <div>
               <dt className="text-[11px] uppercase tracking-[0.12em] text-[#5C5143]">
-                Configuration
+                {lead ? 'Configuration' : 'Project'}
               </dt>
-              <dd className="mt-0.5 font-medium text-[#14110E]">{lead.bhk}</dd>
+              <dd className="mt-0.5 font-medium text-[#14110E]">
+                {lead ? lead.bhk : `${CONFIG.projectName}, Neopolis`}
+              </dd>
             </div>
             <div>
               <dt className="text-[11px] uppercase tracking-[0.12em] text-[#5C5143]">
-                Preferred Call Window
+                {lead ? 'Mobile Number' : 'Advisor Line'}
               </dt>
-              <dd className="mt-0.5 font-medium text-[#14110E]">{lead.call_time}</dd>
-            </div>
-            <div>
-              <dt className="text-[11px] uppercase tracking-[0.12em] text-[#5C5143]">
-                Mobile Number
-              </dt>
-              <dd className="mt-0.5 font-medium text-[#14110E] tabular-nums">+91 {lead.phone}</dd>
+              <dd className="mt-0.5 font-medium text-[#14110E] tabular-nums">
+                {lead ? `+91 ${lead.phone}` : CONFIG.contactPhone}
+              </dd>
             </div>
           </dl>
 

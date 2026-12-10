@@ -57,24 +57,24 @@ label,
   color: #F2EBD9;
 }
 
-/* Dark bands below Hero: Deep obsidian black with corner gold sweep curves (image_1bb14500.png) */
+/* Dark bands below Hero: Deep obsidian black with corner gold sweep curves (image_1bb14500.webp) */
 .surface-ink {
   background-color: #080706;
   background-image:
     linear-gradient(180deg, rgba(8, 7, 6, 0.18) 0%, rgba(8, 7, 6, 0.28) 100%),
-    url('/assets/aistudio/image_1bb14500.png');
+    url('/assets/aistudio/image_1bb14500.webp');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
   color: #F2EBD9;
 }
 
-/* Light bands: Soft alabaster-ivory plaster with subtle etched Art Deco arches (image_b563d8c6.png) */
+/* Light bands: Soft alabaster-ivory plaster with subtle etched Art Deco arches (image_b563d8c6.webp) */
 .surface-ivory {
   background-color: #F4EAD8;
   background-image:
     linear-gradient(180deg, rgba(255, 252, 246, 0.28) 0%, rgba(255, 250, 242, 0.20) 100%),
-    url('/assets/aistudio/image_b563d8c6.png');
+    url('/assets/aistudio/image_b563d8c6.webp');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;

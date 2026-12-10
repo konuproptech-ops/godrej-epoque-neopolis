@@ -213,6 +213,8 @@ export function ResidencesSection({
                   src={planImage.src}
                   alt={planImage.alt}
                   loading="lazy"
+                  decoding="async"
+                  fetchPriority="low"
                   className={`w-full h-auto max-h-[240px] sm:max-h-[280px] object-contain mx-auto block transition-all duration-300 ${
                     isUnlocked ? 'blur-0 opacity-100' : 'blur-[5px] opacity-80 select-none pointer-events-none'
                   }`}

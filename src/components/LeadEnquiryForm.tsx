@@ -2,7 +2,6 @@ import {ArrowRight, Building2, ChevronDown, User} from 'lucide-react';
 import {useEffect, useRef, useState} from 'react';
 import {CONFIG} from '../data';
 import {
-  type CallTimeOption,
   type LeadFormInput,
   type PreferredConfigOption,
   submitLead,
@@ -18,7 +17,6 @@ interface LeadEnquiryFormProps {
   onSuccess?: (lead: LeadFormInput) => void;
 }
 
-const CALL_TIMES: CallTimeOption[] = ['Morning', 'Afternoon', 'Evening'];
 const CONFIG_OPTIONS: PreferredConfigOption[] = [
   '3 BHK Premium',
   '3 BHK Luxe',
@@ -44,7 +42,6 @@ export function LeadEnquiryForm({
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [bhk, setBhk] = useState<PreferredConfigOption>(() => normalizePresetOption(presetBhk));
-  const [callTime, setCallTime] = useState<CallTimeOption>('Morning');
   const [consent, setConsent] = useState(false); // Explicitly unticked on load
   const [honeypot, setHoneypot] = useState('');
 
@@ -79,7 +76,6 @@ export function LeadEnquiryForm({
       name,
       phone,
       bhk,
-      call_time: callTime,
       consent,
       sourceCta: sourceCta || `form_${variant}`,
     };
@@ -264,76 +260,40 @@ export function LeadEnquiryForm({
           </div>
         </div>
 
-        {/* Configuration + Call Time Row */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div className="flex flex-col gap-1">
-            <label
-              htmlFor={`lead_config_${variant}`}
-              className="text-[11px] uppercase tracking-[0.12em] text-[#4E4335] font-medium"
-            >
-              Configuration
-            </label>
-            <div className="relative flex items-center bg-white border border-[#D4C5AE] focus-within:border-[#8F6825] focus-within:ring-1 focus-within:ring-[#B69156]/35 transition-colors shadow-[inset_0_1px_2px_rgba(20,17,14,0.04)]">
-              <span className="pl-2.5 pr-1.5 text-[#8F6825] shrink-0" aria-hidden="true">
-                <Building2 className="w-3.5 h-3.5" />
-              </span>
-              <select
-                id={`lead_config_${variant}`}
-                value={bhk}
-                onFocus={handleFormStart}
-                onChange={(e) => {
-                  handleFormStart();
-                  setBhk(e.target.value as PreferredConfigOption);
-                }}
-                className={`w-full pr-7 bg-transparent text-[#14110E] text-xs sm:text-sm focus:outline-none rounded-none appearance-none cursor-pointer ${
-                  isModal ? 'min-h-[38px]' : 'min-h-[42px]'
-                }`}
-              >
-                {CONFIG_OPTIONS.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                className="w-3.5 h-3.5 text-[#5C5143] pointer-events-none absolute right-2.5"
-                aria-hidden="true"
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <span className="text-[11px] uppercase tracking-[0.12em] text-[#4E4335] font-medium">
-              Call Time
+        {/* Configuration */}
+        <div className="flex flex-col gap-1">
+          <label
+            htmlFor={`lead_config_${variant}`}
+            className="text-[11px] uppercase tracking-[0.12em] text-[#4E4335] font-medium"
+          >
+            Configuration
+          </label>
+          <div className="relative flex items-center bg-white border border-[#D4C5AE] focus-within:border-[#8F6825] focus-within:ring-1 focus-within:ring-[#B69156]/35 transition-colors shadow-[inset_0_1px_2px_rgba(20,17,14,0.04)]">
+            <span className="pl-3 pr-2 text-[#8F6825] shrink-0" aria-hidden="true">
+              <Building2 className="w-3.5 h-3.5" />
             </span>
-            <div
-              className="grid grid-cols-3 gap-1 p-1 bg-[#EAE0CE] border border-[#D4C5AE]"
-              role="group"
-              aria-label="Preferred Call Time"
+            <select
+              id={`lead_config_${variant}`}
+              value={bhk}
+              onFocus={handleFormStart}
+              onChange={(e) => {
+                handleFormStart();
+                setBhk(e.target.value as PreferredConfigOption);
+              }}
+              className={`w-full pr-8 bg-transparent text-[#14110E] text-sm focus:outline-none rounded-none appearance-none cursor-pointer ${
+                isModal ? 'min-h-[38px]' : 'min-h-[44px]'
+              }`}
             >
-              {CALL_TIMES.map((slot) => {
-                const active = callTime === slot;
-                return (
-                  <button
-                    key={slot}
-                    type="button"
-                    onClick={() => {
-                      handleFormStart();
-                      setCallTime(slot);
-                    }}
-                    className={`px-1 text-[11px] transition-colors rounded-none cursor-pointer ${
-                      isModal ? 'min-h-[30px]' : 'min-h-[32px]'
-                    } ${
-                      active
-                        ? 'bg-[#161310] text-[#EFE2C8] font-medium shadow-xs'
-                        : 'bg-transparent text-[#3B2E20] hover:bg-white/60'
-                    }`}
-                  >
-                    {slot}
-                  </button>
-                );
-              })}
-            </div>
+              {CONFIG_OPTIONS.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="w-4 h-4 text-[#5C5143] pointer-events-none absolute right-3"
+              aria-hidden="true"
+            />
           </div>
         </div>
 
