@@ -4,7 +4,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: godrej-build
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -13,6 +17,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -25,9 +31,12 @@ jobs:
       - name: Build landing page
         run: npm run build -- --base=/godrej-epoque-neopolis/
 
-      - name: Upload built landing page
-        uses: actions/upload-artifact@v4
-        with:
-          name: godrej-epoque-neopolis
-          path: dist/
-          if-no-files-found: error
+      - name: Save build to GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f dist/
+          if ! git diff --cached --quiet; then
+            git commit -m "Update Godrej deployment files"
+            git push origin main
+          fi
