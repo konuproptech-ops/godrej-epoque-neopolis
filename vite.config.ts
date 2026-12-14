@@ -4,19 +4,24 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
-export default defineConfig(() => {
+export default defineConfig(({command}) => {
   let resolvedBase = '/';
 
   return {
+    base: command === 'build' ? './' : '/',
     plugins: [
       react(),
       tailwindcss(),
-      // Prefixes public asset paths in index.html & CSS with resolvedBase (e.g. /godrej-epoque-neopolis/),
+      // Makes public asset paths portable across root (/) and subfolder (/godrej-epoque-neopolis/) deploys,
       // generates static /thank-you/index.html route, and removes unused raw PNG/JPG/PDF duplicates from dist/.
       {
         name: 'optimize-dist-and-thank-you-route',
         configResolved(config) {
-          resolvedBase = config.base.endsWith('/') ? config.base : `${config.base}/`;
+          if (config.base === './' || config.base === '.') {
+            resolvedBase = './';
+          } else {
+            resolvedBase = config.base.endsWith('/') ? config.base : `${config.base}/`;
+          }
         },
         transformIndexHtml(html) {
           if (resolvedBase === '/') return html;
@@ -27,12 +32,13 @@ export default defineConfig(() => {
         },
         generateBundle(_options, bundle) {
           if (resolvedBase === '/') return;
+          const cssPrefix = resolvedBase === './' ? '../' : resolvedBase;
           for (const item of Object.values(bundle)) {
             if (item.type === 'asset' && item.fileName.endsWith('.css')) {
               const source = typeof item.source === 'string' ? item.source : item.source.toString();
               item.source = source.replace(
                 /url\((['"]?)\/(assets\/aistudio|images)\//g,
-                `url($1${resolvedBase}$2/`
+                `url($1${cssPrefix}$2/`
               );
             }
           }
@@ -54,7 +60,11 @@ export default defineConfig(() => {
           const thankYouDir = path.join(distDir, 'thank-you');
           if (fs.existsSync(distIndex)) {
             fs.mkdirSync(thankYouDir, {recursive: true});
-            fs.copyFileSync(distIndex, path.join(thankYouDir, 'index.html'));
+            let thankYouHtml = fs.readFileSync(distIndex, 'utf8');
+            if (resolvedBase === './') {
+              thankYouHtml = thankYouHtml.replace(/(src|href|content)="\.\//g, '$1="../');
+            }
+            fs.writeFileSync(path.join(thankYouDir, 'index.html'), thankYouHtml);
           }
 
           // Prune unused multi-megabyte raw source PNG/JPG/PDF assets from dist/
